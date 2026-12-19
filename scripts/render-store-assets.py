@@ -162,10 +162,10 @@ COPY = {
             "h1_size": "44px",
             "h1_line1": "Too many tabs?",
             "h1_line2": "Group in one click.",
-            "sub": "Press ⌥⇧O to open your local dashboard, get smart grouping suggestions, and sync with native Chrome Tab Groups.",
+            "sub": "Press ⌥⇧O for your local dashboard—auto-group tabs, drag across native Tab Groups, and rename inline.",
             "lines": [
-                "Search across every window instantly",
-                "Collapse, ungroup, or close in real time",
+                "Auto Smart Grouping & drag-and-drop organize",
+                "Search across every window · ⌘Z instant undo",
             ],
             "titlebar": "TabOnce · Tab Dashboard",
             "replacements": [
@@ -193,7 +193,7 @@ COPY = {
             "h1_line1": "Open for days,",
             "h1_line2": "afraid to close?",
             "sub": "TabOnce combines recency and visit frequency to separate forgotten tabs from everyday essentials—and parks good reads for later.",
-            "foot": "Custom 12h / 24h / 3d / 7d thresholds<br />Undo any close or group action within 6 seconds",
+            "foot": "Custom 12h / 24h / 3d / 7d thresholds<br />Restore closed tabs to original groups within 60s",
             "card_title": "Inactive Tabs",
             "card_meta": "Idle over 24 hours",
             "row1_name": "vercel/next.js · Issue #12345",
@@ -206,7 +206,7 @@ COPY = {
             "row3_desc": "Worth reading, just not right now",
             "row3_btn": "Save for Later",
             "undo_text": "Closed 3 low-visit inactive tabs",
-            "undo_link": "Undo (6s)",
+            "undo_link": "Undo (60s)",
         },
         "s4": {
             "h1_size": "44px",
@@ -254,10 +254,10 @@ COPY = {
             "h1_size": "42px",
             "h1_line1": "标签页开爆了？",
             "h1_line2": "一键归入原生分组。",
-            "sub": "按 ⌥⇧O 唤出总览看板，智能推荐项目归属，与 Chrome 彩色分组实时同步。",
+            "sub": "按 ⌥⇧O 唤出总览看板，支持自动智能分组与拖拽整理，与浏览器原生彩色分组实时同步。",
             "lines": [
-                "跨窗口按标题与域名秒搜",
-                "收起、解散、整理全部原生联动",
+                "自动智能分组 · 拖拽跨组与行内改名换色",
+                "跨窗口按标题与域名秒搜 · ⌘Z 一键撤销",
             ],
             "titlebar": "TabOnce · 标签页总览看板",
             "replacements": [
@@ -272,7 +272,7 @@ COPY = {
             "h1_line1": "开了几天舍不得关？",
             "h1_line2": "只留真正有用的。",
             "sub": "结合访问频次识别僵尸页，低频一键清理，长文收进稍后阅读，常用和固定标签自动保护。",
-            "foot": "支持 12h / 24h / 3 天 / 7 天 闲置阈值<br />误关也不慌，6 秒内随时撤销恢复",
+            "foot": "支持 12h / 24h / 3 天 / 7 天 闲置阈值<br />清理后 60 秒内一键撤销，自动还原原分组",
             "card_title": "闲置标签整理",
             "card_meta": "超过 24 小时未看",
             "row1_name": "vercel/next.js · Issue #12345",
@@ -285,7 +285,7 @@ COPY = {
             "row3_desc": "现在没空看，但舍不得关",
             "row3_btn": "存进稍后阅读",
             "undo_text": "已清理 3 个低频闲置标签",
-            "undo_link": "撤销 (6s)",
+            "undo_link": "撤销恢复 (60s)",
         },
         "s4": {
             "h1_size": "48px",
@@ -573,8 +573,8 @@ def build_slide_01_html(lang: str = "en") -> str:
     flex-shrink: 0;
   }}
   .toast-btn {{
-    padding: 5px 11px;
-    border-radius: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
     background: rgba(0, 113, 227, 0.1);
     border: 0.5px solid rgba(0, 113, 227, 0.24);
     color: #0066cc;
@@ -812,10 +812,10 @@ def build_slide_02_html(lang: str = "en") -> str:
     background: #f5f5f7;
   }}
   .dash-iframe {{
-    width: 960px;
-    height: 820px;
+    width: 1040px;
+    height: 890px;
     border: 0;
-    transform: scale(0.842);
+    transform: scale(0.778);
     transform-origin: top left;
   }}
 </style>
@@ -919,6 +919,27 @@ def build_slide_02_html(lang: str = "en") -> str:
         }}
       }}
 
+      function waitAndPolish() {{
+        let attempts = 0;
+        const timer = setInterval(() => {{
+          attempts += 1;
+          polishIframe();
+          try {{
+            const doc = iframe.contentDocument;
+            const ready =
+              doc &&
+              doc.querySelectorAll("#groupsGrid .group-card").length > 0;
+            if (ready || attempts >= 50) {{
+              clearInterval(timer);
+              polishIframe();
+              setTimeout(polishIframe, 250);
+            }}
+          }} catch (e) {{
+            if (attempts >= 50) clearInterval(timer);
+          }}
+        }}, 100);
+      }}
+
       iframe.addEventListener("load", () => {{
         polishIframe();
         const obs = new MutationObserver(polishIframe);
@@ -929,9 +950,9 @@ def build_slide_02_html(lang: str = "en") -> str:
             characterData: true
           }});
         }}
-        setTimeout(polishIframe, 300);
-        setTimeout(polishIframe, 900);
+        waitAndPolish();
       }});
+      waitAndPolish();
     }})();
   </script>
 </body>
@@ -1379,6 +1400,25 @@ def build_slide_04_html(lang: str = "en") -> str:
         }} catch (e) {{}}
       }}
 
+      function waitAndSync() {{
+        let attempts = 0;
+        const timer = setInterval(() => {{
+          attempts += 1;
+          syncHeight();
+          try {{
+            const doc = iframe.contentDocument;
+            const subText = doc?.getElementById("overviewSub")?.textContent || "";
+            if (subText.includes("14") || attempts >= 50) {{
+              clearInterval(timer);
+              syncHeight();
+              setTimeout(syncHeight, 250);
+            }}
+          }} catch (e) {{
+            if (attempts >= 50) clearInterval(timer);
+          }}
+        }}, 100);
+      }}
+
       iframe.addEventListener("load", () => {{
         syncHeight();
         if (iframe.contentDocument && iframe.contentDocument.body) {{
@@ -1389,9 +1429,9 @@ def build_slide_04_html(lang: str = "en") -> str:
             characterData: true
           }});
         }}
-        setTimeout(syncHeight, 300);
-        setTimeout(syncHeight, 900);
+        waitAndSync();
       }});
+      waitAndSync();
     }})();
   </script>
 </body>
@@ -1524,26 +1564,63 @@ def render_store_icon():
     print(f"Saved {out.relative_to(ROOT)}: {canvas.size} {canvas.mode}")
 
 
+class QuietAssetHandler(SimpleHTTPRequestHandler):
+    requested_paths = set()
+
+    def do_GET(self):
+        clean_path = self.path.split("?", 1)[0]
+        type(self).requested_paths.add(clean_path)
+        if clean_path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+        super().do_GET()
+
+    def log_message(self, format, *args):
+        return
+
+
 def capture_html_to_rgb_png(
     base_url: str,
     html_rel_path: str,
     width: int,
     height: int,
     out_path: Path,
+    profile_dir: Path,
+    required_asset=None,
 ):
     raw_shot = out_path.parent / f"_raw_{out_path.name}"
-    cmd = [
-        CHROME_BIN,
-        "--headless=new",
-        "--disable-gpu",
-        "--hide-scrollbars",
-        "--force-device-scale-factor=2",
-        f"--window-size={width},{height}",
-        "--virtual-time-budget=6000",
-        f"--screenshot={raw_shot}",
-        f"{base_url}/{html_rel_path}",
-    ]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    max_attempts = 4 if required_asset else 1
+    for attempt in range(1, max_attempts + 1):
+        QuietAssetHandler.requested_paths.clear()
+        attempt_profile = profile_dir / f"run-{attempt}"
+        attempt_profile.mkdir(parents=True, exist_ok=True)
+        cmd = [
+            CHROME_BIN,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            f"--user-data-dir={attempt_profile}",
+            "--hide-scrollbars",
+            "--force-device-scale-factor=2",
+            f"--window-size={width},{height}",
+            "--virtual-time-budget=20000",
+            "--run-all-compositor-stages-before-draw",
+            f"--screenshot={raw_shot}",
+            f"{base_url}/{html_rel_path}",
+        ]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not required_asset or required_asset in QuietAssetHandler.requested_paths:
+            break
+        print(
+            f"Retrying {out_path.relative_to(ROOT)} (attempt {attempt}/{max_attempts}: {required_asset} not loaded yet)"
+        )
+    else:
+        raise RuntimeError(
+            f"Failed to load required asset {required_asset} for {out_path.name}"
+        )
+
     with Image.open(raw_shot) as img:
         rgb = img.convert("RGB")
         if rgb.size != (width, height):
@@ -1566,9 +1643,7 @@ def main():
 
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp_dir:
         tmp_path = Path(tmp_dir)
-        handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT))
-        # Silence request logs
-        handler.log_message = lambda *args, **kwargs: None
+        handler = partial(QuietAssetHandler, directory=str(ROOT))
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -1577,17 +1652,27 @@ def main():
             base_url = f"http://127.0.0.1:{port}"
             for lang, out_dir in locales:
                 pages = [
-                    ("01-dedup-toast-1280x800.png", build_slide_01_html(lang), 1280, 800),
-                    ("02-dashboard-overview-1280x800.png", build_slide_02_html(lang), 1280, 800),
-                    ("03-smart-insights-1280x800.png", build_slide_03_html(lang), 1280, 800),
-                    ("04-popup-privacy-1280x800.png", build_slide_04_html(lang), 1280, 800),
-                    ("promo-small-440x280.png", build_promo_small_html(lang), 440, 280),
+                    ("01-dedup-toast-1280x800.png", build_slide_01_html(lang), 1280, 800, None),
+                    ("02-dashboard-overview-1280x800.png", build_slide_02_html(lang), 1280, 800, "/src/shared/rules.js"),
+                    ("03-smart-insights-1280x800.png", build_slide_03_html(lang), 1280, 800, None),
+                    ("04-popup-privacy-1280x800.png", build_slide_04_html(lang), 1280, 800, "/src/shared/rules.js"),
+                    ("promo-small-440x280.png", build_promo_small_html(lang), 440, 280, None),
                 ]
-                for filename, html, w, h in pages:
+                for filename, html, w, h, req_asset in pages:
                     html_file = tmp_path / f"{lang}-{filename}.html"
                     html_file.write_text(html, encoding="utf-8")
+                    profile_dir = tmp_path / f"profile-{lang}-{filename}"
+                    profile_dir.mkdir(exist_ok=True)
                     rel = html_file.relative_to(ROOT).as_posix()
-                    capture_html_to_rgb_png(base_url, rel, w, h, out_dir / filename)
+                    capture_html_to_rgb_png(
+                        base_url,
+                        rel,
+                        w,
+                        h,
+                        out_dir / filename,
+                        profile_dir,
+                        required_asset=req_asset,
+                    )
         finally:
             server.shutdown()
 
