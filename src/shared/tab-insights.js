@@ -1094,14 +1094,14 @@ export function buildDashboardModel(
           subtitle: hasNativeGroup
             ? summary.totalWindows > 1
               ? isEn
-                ? `Chrome Group · Window ${tab.windowIndex}`
-                : `Chrome 分组 · 窗口 ${tab.windowIndex}`
+                ? `Tab Group · Window ${tab.windowIndex}`
+                : `浏览器分组 · 窗口 ${tab.windowIndex}`
               : isEn
-                ? "Chrome Tab Group"
-                : "Chrome 标签页分组"
+                ? "Browser Tab Group"
+                : "浏览器标签页分组"
             : isEn
-              ? "Tabs not yet in a Chrome Tab Group"
-              : "尚未归入浏览器左侧分组的标签页",
+              ? "Tabs not yet in a browser Tab Group"
+              : "尚未归入浏览器分组的标签页",
           isHomepagesGroup: false,
           isDocPlatform: false,
           isNativeGroup: hasNativeGroup,

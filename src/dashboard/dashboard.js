@@ -500,7 +500,9 @@ async function refreshData() {
     const hasNativeGroups =
       state.tabGroups.length > 0 ||
       state.enrichedTabs.some((t) => t.tabGroupId >= 0);
-    state.groupBy = hasNativeGroups ? "browser_group" : "domain";
+    const canUseBrowserGroups =
+      !hasExtensionEnv || state.tabGroupsApiAvailable || hasNativeGroups;
+    state.groupBy = canUseBrowserGroups ? "browser_group" : "domain";
   }
 
   renderAll();
