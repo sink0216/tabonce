@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_extName__",
+  "version": "1.2.0",
+  "description": "__MSG_extDesc__",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "storage",
+    "scripting",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://*.feishu.cn/*",
+    "https://*.larkoffice.com/*",
+    "https://*.larksuite.com/*",
+    "https://*.notion.so/*",
+    "https://*.notion.site/*",
+    "https://docs.google.com/*",
+    "https://drive.google.com/*",
+    "https://*.figma.com/*",
+    "https://github.com/*",
+    "https://*.yuque.com/*",
+    "https://docs.qq.com/*",
+    "https://*.kdocs.cn/*",
+    "https://shimo.im/*",
+    "https://*.atlassian.net/*",
+    "https://linear.app/*",
+    "https://coda.io/*",
+    "https://miro.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "commands": {
+    "open-dashboard": {
+      "suggested_key": {
+        "default": "Alt+Shift+O",
+        "mac": "Alt+Shift+O"
+      },
+      "description": "__MSG_cmdOpenDashboard__"
+    }
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "__MSG_actionTitle__",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  }
+}

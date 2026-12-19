@@ -1,0 +1,148 @@
+name: Release Multi-Store & Quark PC
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      publish_cws:
+        description: "Publish Chrome build to Chrome Web Store"
+        required: true
+        default: true
+        type: boolean
+      publish_edge:
+        description: "Publish Edge build to Microsoft Edge Add-ons"
+        required: true
+        default: true
+        type: boolean
+      publish_amo:
+        description: "Publish Firefox build to Mozilla Add-ons (AMO)"
+        required: true
+        default: true
+        type: boolean
+      cws_publish_type:
+        description: "Chrome Web Store publish mode"
+        required: true
+        default: "DEFAULT_PUBLISH"
+        type: choice
+        options:
+          - DEFAULT_PUBLISH
+          - STAGED_PUBLISH
+          - UPLOAD_ONLY
+
+permissions:
+  contents: write
+
+jobs:
+  test-build-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify tag matches manifest version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          node -e '
+            import fs from "node:fs";
+            import { validateTagMatchesManifest } from "./scripts/publish-cws.mjs";
+            const manifest = JSON.parse(fs.readFileSync("./manifest.json", "utf8"));
+            validateTagMatchesManifest(process.env.GITHUB_REF, manifest.version);
+          '
+
+      - name: Build multi-browser packages (Chrome / Edge / Quark PC / Firefox)
+        run: npm run build
+
+      - name: Generate Quark PC release checksum
+        run: |
+          (cd dist && sha256sum tabonce-quark-v*.zip > SHA256SUMS-quark.txt)
+          cat dist/SHA256SUMS-quark.txt
+
+      - name: Upload all build artifacts (for CI archival & debugging)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabonce-multi-browser-${{ github.ref_name }}
+          path: |
+            dist/tabonce-*-v*.zip
+            dist/SHA256SUMS.txt
+            tabonce-extension.zip
+          retention-days: 30
+
+      - name: Publish Chrome package to Chrome Web Store (API v2)
+        if: github.event_name == 'push' || inputs.publish_cws == true
+        env:
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID || 'ccoicbklcblhpfihmaejbgjbddkacehh' }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISH_TYPE: ${{ inputs.cws_publish_type || 'DEFAULT_PUBLISH' }}
+          CWS_ZIP_PATH: tabonce-extension.zip
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ -z "$CWS_PUBLISHER_ID" ]; then
+            echo "[publish-cws] CWS_PUBLISHER_ID not configured; skipping Chrome Web Store publish."
+            exit 0
+          fi
+          node scripts/publish-cws.mjs
+
+      - name: Publish Edge package to Microsoft Edge Add-ons (API v1.1)
+        if: github.event_name == 'push' || inputs.publish_edge == true
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ -z "$EDGE_PRODUCT_ID" ]; then
+            echo "[publish-edge] EDGE_PRODUCT_ID not configured; skipping Edge Add-ons publish."
+            exit 0
+          fi
+          node scripts/publish-edge.mjs
+
+      - name: Publish Firefox package to Mozilla Add-ons (AMO API v5)
+        if: github.event_name == 'push' || inputs.publish_amo == true
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          AMO_ADDON_ID: ${{ vars.AMO_ADDON_ID || 'tabonce@ashwaka.dev' }}
+          AMO_CHANNEL: listed
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ -z "$AMO_JWT_ISSUER" ]; then
+            echo "[publish-amo] AMO_JWT_ISSUER not configured; skipping Mozilla AMO publish."
+            exit 0
+          fi
+          node scripts/publish-amo.mjs
+
+      - name: Create GitHub Release for Quark PC
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ### 官方安装渠道
+
+            - **Chrome**：请前往 Chrome Web Store 安装（自动更新）
+            - **Microsoft Edge**：请前往 Microsoft Edge Add-ons 商店安装（免费、国内直连、自动更新）
+            - **Firefox (140+)**：请前往 Mozilla Add-ons (AMO) 安装（自动签名与更新）
+            - **夸克浏览器（PC 端）**：请直接下载下方附件中的 `tabonce-quark-*.zip`
+
+            ### 夸克 PC 端安装步骤
+
+            1. 下载并解压下方附件 `tabonce-quark-*.zip`
+            2. 在夸克电脑版地址栏打开 `quark://extensions/`
+            3. 开启右上角 **「开发者模式」**
+            4. 点击 **「加载已解压的扩展程序」**，选择解压后的文件夹即可
+
+            > 附件 `SHA256SUMS-quark.txt` 为夸克安装包校验值。
+          files: |
+            dist/tabonce-quark-v*.zip
+            dist/SHA256SUMS-quark.txt

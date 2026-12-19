@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "TabOnce – Smart Tab Manager & Duplicate Tab Blocker"
+  },
+  "extDesc": {
+    "message": "Prevent duplicate tabs and organize your browser with smart grouping suggestions, inactive tab detection, and Save for Later."
+  },
+  "cmdOpenDashboard": {
+    "message": "Open TabOnce Tab Dashboard"
+  },
+  "actionTitle": {
+    "message": "TabOnce — Smart Tab Manager"
+  },
+  "toastSwitched": {
+    "message": "Switched back to existing tab"
+  },
+  "toastOpenAnyway": {
+    "message": "Open Anyway"
+  },
+  "toastPreviewOk": {
+    "message": "Preview OK"
+  },
+  "toastOpened": {
+    "message": "Opened"
+  }
+}

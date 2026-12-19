@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="welcomePageTitle">欢迎使用 TabOnce · 文档防重复标签页</title>
+    <link rel="stylesheet" href="./welcome.css" />
+  </head>
+  <body>
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+
+    <main class="page">
+      <!-- Hero -->
+      <section class="hero">
+        <img
+          class="hero-icon"
+          src="../../assets/icon128.png"
+          alt="TabOnce 图标"
+          width="72"
+          height="72"
+        />
+        <div class="hero-badge" id="welcomeBadge" data-i18n="welcomeBadge">Manifest V3 · 纯本地零上传</div>
+        <h1 class="hero-title" id="heroTitle" data-i18n="welcomeHeroTitle">一个文档，只留一个标签页</h1>
+        <p class="hero-subtitle">
+          <span data-i18n="welcomeHeroSub1">从书签、聊天窗口或链接再次点开同一篇文档时，自动关闭冗余标签并丝滑切回原处。</span>
+          <br />
+          <span data-i18n="welcomeHeroSub2">不焦虑误杀——角落轻提示支持一键「仍要双开」。</span>
+        </p>
+      </section>
+
+      <!-- 核心交互演示窗（拟真 macOS 浏览器 + 真实 Liquid Glass Toast） -->
+      <section class="demo-section" aria-label="核心交互演示">
+        <div class="mac-window" id="demoWindow">
+          <div class="mac-titlebar">
+            <div class="traffic-lights" aria-hidden="true">
+              <span class="tl tl-red"></span>
+              <span class="tl tl-yellow"></span>
+              <span class="tl tl-green"></span>
+            </div>
+
+            <div class="tab-strip" id="demoTabStrip">
+              <div class="browser-tab is-active" id="tabPrimary">
+                <span class="tab-favicon"></span>
+                <span class="tab-title" data-i18n="welcomeDemoTabTitle">飞书 · Q4 产品方案评审</span>
+              </div>
+              <div class="browser-tab" id="tabDuplicate" hidden>
+                <span class="tab-favicon"></span>
+                <span class="tab-title" id="tabDuplicateTitle">飞书 · Q4 产品方案评审</span>
+              </div>
+            </div>
+
+            <button class="demo-trigger-btn" id="replayDemoBtn" type="button" data-i18n="welcomeDemoBtn">
+              模拟重复点开文档
+            </button>
+          </div>
+
+          <div class="mac-viewport" id="demoViewport">
+            <div class="doc-canvas">
+              <div class="doc-toolbar">
+                <span class="doc-breadcrumb" data-i18n="welcomeDemoBreadcrumb">团队空间 / 产品设计 / Q4 产品方案评审</span>
+                <span class="doc-status-chip" id="demoStatusChip" data-i18n="welcomeDemoChipInitial">已打开 1 个标签页</span>
+              </div>
+              <div class="doc-skeleton">
+                <div class="skel-title"></div>
+                <div class="skel-line w-85"></div>
+                <div class="skel-line w-70"></div>
+                <div class="skel-block"></div>
+                <div class="skel-line w-60"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 开箱即用的常用文档规则 -->
+      <section class="section">
+        <div class="section-head">
+          <h2 data-i18n="welcomePlatformsHeading">开箱即用的常用文档规则</h2>
+          <p data-i18n="welcomePlatformsDesc">内置 13 款常用文档与协作工具，自动清洗 ?from= / utm_* 追踪参数与锚点，无需手动配置正则。</p>
+        </div>
+        <div class="platform-grid" id="platformGrid"></div>
+      </section>
+
+      <!-- 隐私与克制设计承诺 -->
+      <section class="section privacy-grid">
+        <article class="glass-panel">
+          <h3 data-i18n="welcomeCard1Title">防误杀 · 可反悔</h3>
+          <p data-i18n="welcomeCard1Desc">默认帮你切回原标签，同时弹出 3 秒 Liquid Glass 轻提示，点击「仍要双开」即可立刻对照。</p>
+        </article>
+        <article class="glass-panel">
+          <h3 data-i18n="welcomeCard2Title">纯本地 · 零上传</h3>
+          <p data-i18n="welcomeCard2Desc">所有 URL 清洗与匹配均在本地浏览器内存中完成，不联网、不埋点、绝不读取网页正文内容。</p>
+        </article>
+        <article class="glass-panel">
+          <h3 data-i18n="welcomeCard3Title">高克制 · 无打扰</h3>
+          <p data-i18n="welcomeCard3Desc">仅在重复打开链接的新标签页触发去重，绝不误关浏览多步的老标签页与主动复制的标签页，支持站点白名单。</p>
+        </article>
+      </section>
+
+      <!-- 更新日志 -->
+      <section class="section" aria-label="Changelog">
+        <div class="section-head">
+          <h2 data-i18n="welcomeChangelogHeading">更新日志</h2>
+          <p data-i18n="welcomeChangelogDesc">持续打磨防误杀体验，记录每一次版本优化与细节改进。</p>
+        </div>
+        <div class="changelog-list" id="changelogList"></div>
+      </section>
+
+      <!-- 个人品牌与作品引流区（当 showOtherWorks 为 false 时展示极简署名） -->
+      <footer class="maker-section" id="makerSection" hidden>
+        <div class="maker-header">
+          <div>
+            <span class="maker-eyebrow" data-i18n="welcomeMakerEyebrow">Made with care</span>
+            <h2 class="maker-title">
+              <span data-i18n="welcomeMakerHeadingPre">更多来自 </span><span id="makerName">Ashwaka</span>
+            </h2>
+            <p class="maker-bio" id="makerBio">做轻量、克制、顺手的效率小工具</p>
+          </div>
+          <a
+            class="maker-home-btn"
+            id="makerHomeLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="welcomeMakerHomeBtn"
+          >
+            访问个人主页 ↗
+          </a>
+        </div>
+        <div class="works-grid" id="worksGrid"></div>
+      </footer>
+
+      <footer class="minimal-footer" id="minimalFooter">
+        Crafted by <span id="minimalAuthor">Ashwaka</span> · TabOnce
+      </footer>
+    </main>
+
+    <script src="../content/toast.js"></script>
+    <script type="module" src="./welcome.js"></script>
+  </body>
+</html>

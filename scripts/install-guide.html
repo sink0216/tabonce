@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=920, initial-scale=1.0" />
+    <title>TabOnce 安装与使用指南</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 920px;
+        height: 920px;
+        overflow: hidden;
+        background: #f4f6fa;
+        color: #1d1d1f;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+          "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .poster {
+        position: relative;
+        width: 920px;
+        height: 920px;
+        padding: 42px 46px 34px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          radial-gradient(
+            circle at 14% 8%,
+            rgba(56, 156, 255, 0.16),
+            transparent 44%
+          ),
+          radial-gradient(
+            circle at 88% 82%,
+            rgba(40, 205, 65, 0.11),
+            transparent 42%
+          ),
+          linear-gradient(165deg, #f7f9fc 0%, #eef2f8 100%);
+      }
+
+      .glass {
+        background: rgba(255, 255, 255, 0.78);
+        border: 0.5px solid rgba(15, 23, 42, 0.09);
+        box-shadow:
+          0 16px 36px -14px rgba(15, 23, 42, 0.1),
+          0 2px 6px rgba(15, 23, 42, 0.04),
+          inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand-icon {
+        width: 54px;
+        height: 54px;
+        filter: drop-shadow(0 8px 18px rgba(0, 102, 229, 0.22));
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+
+      .brand-sub {
+        margin: 5px 0 0;
+        font-size: 15px;
+        color: #6e6e73;
+        font-weight: 500;
+      }
+
+      .header-pill {
+        padding: 8px 15px;
+        border-radius: 999px;
+        background: rgba(0, 113, 227, 0.1);
+        border: 0.5px solid rgba(0, 113, 227, 0.22);
+        color: #0066cc;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      /* 3 Steps */
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .step-card {
+        border-radius: 20px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+      }
+
+      .step-left {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .step-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #1b8eff 0%, #0066e5 100%);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+        box-shadow: 0 6px 14px -4px rgba(0, 102, 229, 0.36);
+      }
+
+      .step-text h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      .step-text p {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #6e6e73;
+      }
+
+      .step-text strong {
+        color: #1d1d1f;
+        font-weight: 600;
+      }
+
+      .kbd {
+        display: inline-block;
+        padding: 1.5px 7px;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.06);
+        border: 0.5px solid rgba(15, 23, 42, 0.1);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+        color: #1d1d1f;
+      }
+
+      /* Step Mini Diagrams */
+      .step-visual {
+        width: 248px;
+        height: 76px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.035);
+        border: 0.5px solid rgba(15, 23, 42, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        flex-shrink: 0;
+      }
+
+      /* Visual 1: ZIP -> Folder */
+      .v-zip {
+        gap: 12px;
+      }
+
+      .v-file {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .v-badge-zip {
+        padding: 7px 11px;
+        border-radius: 9px;
+        background: #ffffff;
+        border: 0.5px solid rgba(15, 23, 42, 0.12);
+        font-size: 12px;
+        font-weight: 700;
+        color: #0071e3;
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+      }
+
+      .v-badge-folder {
+        padding: 7px 12px;
+        border-radius: 9px;
+        background: linear-gradient(180deg, #5eb8ff 0%, #2b8eff 100%);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 10px rgba(43, 142, 255, 0.25);
+      }
+
+      .v-caption {
+        font-size: 10.5px;
+        color: #6e6e73;
+      }
+
+      .v-arrow {
+        color: #8e8e93;
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+
+      /* Visual 2: URL bar + Dev switch */
+      .v-dev {
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+      }
+
+      .v-urlbar {
+        display: flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 0.5px solid rgba(15, 23, 42, 0.1);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: #1d1d1f;
+      }
+
+      .v-switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #1d1d1f;
+      }
+
+      .v-switch {
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: #28cd41;
+        padding: 2px;
+        display: flex;
+        justify-content: flex-end;
+        box-shadow: 0 2px 6px rgba(40, 205, 65, 0.3);
+      }
+
+      .v-switch-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: #ffffff;
+      }
+
+      /* Visual 3: Load unpacked button + done */
+      .v-load {
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .v-load-btn {
+        padding: 8px 11px;
+        border-radius: 9px;
+        background: rgba(0, 113, 227, 0.11);
+        border: 0.5px solid rgba(0, 113, 227, 0.28);
+        color: #0066cc;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .v-done {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #1e9e35;
+        white-space: nowrap;
+      }
+
+      .v-done-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #28cd41;
+      }
+
+      /* Bottom Usage Highlights */
+      .highlights {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 16px;
+      }
+
+      .highlight-card {
+        border-radius: 20px;
+        padding: 18px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .highlight-card h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .highlight-card p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #6e6e73;
+      }
+
+      /* Authentic Toast Mock */
+      .mini-toast {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px 9px 11px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 0.5px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.16);
+      }
+
+      .mini-toast-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .mini-toast-text {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #1d1d1f;
+      }
+
+      .mini-toast-div {
+        width: 1px;
+        height: 13px;
+        background: rgba(15, 23, 42, 0.1);
+      }
+
+      .mini-toast-btn {
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(0, 113, 227, 0.11);
+        border: 0.5px solid rgba(0, 113, 227, 0.24);
+        color: #0066cc;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+
+      .platform-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .p-pill {
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.05);
+        border: 0.5px solid rgba(15, 23, 42, 0.08);
+        font-size: 11.5px;
+        font-weight: 500;
+        color: #1d1d1f;
+      }
+
+      /* Footer */
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12.5px;
+        color: #8e8e93;
+        padding: 0 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="poster">
+      <!-- 顶部标题 -->
+      <header class="header">
+        <div class="brand">
+          <img
+            class="brand-icon"
+            src="../assets/icon128.png"
+            alt="TabOnce"
+          />
+          <div>
+            <h1 class="brand-title">TabOnce 安装与使用指南</h1>
+            <p class="brand-sub">自动切回已打开的文档标签页 · 一个文档只留一个窗口</p>
+          </div>
+        </div>
+        <div class="header-pill">Chrome / Edge · 30 秒完成安装</div>
+      </header>
+
+      <!-- 3 步极简安装 -->
+      <section class="steps">
+        <article class="glass step-card">
+          <div class="step-left">
+            <div class="step-num">01</div>
+            <div class="step-text">
+              <h2>解压压缩包到固定文件夹</h2>
+              <p>
+                双击解压 <span class="kbd">tabonce-extension.zip</span>，放到<strong>不会随意删除的目录</strong>（例如「文档」文件夹），后续不要删除该目录。
+              </p>
+            </div>
+          </div>
+          <div class="step-visual v-zip">
+            <div class="v-file">
+              <span class="v-badge-zip">.ZIP</span>
+              <span class="v-caption">压缩包</span>
+            </div>
+            <span class="v-arrow">→</span>
+            <div class="v-file">
+              <span class="v-badge-folder">TabOnce</span>
+              <span class="v-caption">固定文件夹</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass step-card">
+          <div class="step-left">
+            <div class="step-num">02</div>
+            <div class="step-text">
+              <h2>打开扩展页并开启「开发者模式」</h2>
+              <p>
+                在 Chrome 地址栏输入 <span class="kbd">chrome://extensions/</span>（Edge 为 <span class="kbd">edge://extensions/</span>），打开右上角<strong>开发者模式</strong>开关。
+              </p>
+            </div>
+          </div>
+          <div class="step-visual v-dev">
+            <div class="v-urlbar">chrome://extensions/</div>
+            <div class="v-switch-row">
+              <span>开发者模式</span>
+              <span class="v-switch"><span class="v-switch-thumb"></span></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass step-card">
+          <div class="step-left">
+            <div class="step-num">03</div>
+            <div class="step-text">
+              <h2>点击「加载已解压的扩展程序」</h2>
+              <p>
+                点击页面左上角按钮，选中第 <strong>01</strong> 步解压出来的文件夹即可使用；可点击右上角拼图图标将它固定到工具栏。
+              </p>
+            </div>
+          </div>
+          <div class="step-visual v-load">
+            <span class="v-load-btn">加载已解压的扩展程序</span>
+            <span class="v-done"><span class="v-done-dot"></span>已完成</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 核心用法 -->
+      <section class="highlights">
+        <article class="glass highlight-card">
+          <div>
+            <h3>重复点开自动切回，想对照也能一键双开</h3>
+            <p>再次点开同一篇文档时自动关掉新标签并切回原窗口，右上角弹出轻提示：</p>
+          </div>
+          <div class="mini-toast">
+            <img class="mini-toast-icon" src="../assets/icon48.png" alt="" />
+            <span class="mini-toast-text">已为你切回已打开的文档</span>
+            <span class="mini-toast-div"></span>
+            <span class="mini-toast-btn">仍要双开</span>
+          </div>
+        </article>
+
+        <article class="glass highlight-card">
+          <div>
+            <h3>开箱即用，随时可对单个网站加白名单</h3>
+            <p>自动忽略分享参数与锚点，点击工具栏图标即可停用当前网站：</p>
+          </div>
+          <div class="platform-pills">
+            <span class="p-pill">飞书 / Lark</span>
+            <span class="p-pill">Notion</span>
+            <span class="p-pill">Google Docs</span>
+            <span class="p-pill">Figma</span>
+            <span class="p-pill">GitHub</span>
+            <span class="p-pill">语雀 / 腾讯文档</span>
+          </div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>TabOnce by Ashwaka</span>
+        <span>纯本地运行 · 不读取网页正文 · 零数据上传</span>
+      </footer>
+    </main>
+  </body>
+</html>

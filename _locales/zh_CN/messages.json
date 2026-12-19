@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "TabOnce · 智能标签页管理与文档防重复"
+  },
+  "extDesc": {
+    "message": "从源头防重复、精简管存量：重复文档自动切回支持双开，内置原生分组建议、闲置僵尸页提醒与稍后阅读，100% 纯本地。"
+  },
+  "cmdOpenDashboard": {
+    "message": "打开 TabOnce 标签页总览看板"
+  },
+  "actionTitle": {
+    "message": "TabOnce · 文档防重复与标签总览"
+  },
+  "toastSwitched": {
+    "message": "已为你切回已打开的文档"
+  },
+  "toastOpenAnyway": {
+    "message": "仍要双开"
+  },
+  "toastPreviewOk": {
+    "message": "预览正常"
+  },
+  "toastOpened": {
+    "message": "已为你打开"
+  }
+}

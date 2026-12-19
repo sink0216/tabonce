@@ -1,0 +1,20 @@
+{
+  "name": "tabonce-extension",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "TabOnce · 文档防重复与智能标签页管理（Chrome / Edge / 夸克 PC / Firefox MV3）",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "icons": "python3 scripts/generate-icons.py",
+    "build": "node scripts/build-targets.mjs",
+    "build:chrome": "node scripts/build-targets.mjs chrome",
+    "build:edge": "node scripts/build-targets.mjs edge",
+    "build:quark": "node scripts/build-targets.mjs quark",
+    "build:firefox": "node scripts/build-targets.mjs firefox",
+    "zip": "node scripts/build-targets.mjs chrome",
+    "publish:cws": "node scripts/publish-cws.mjs",
+    "publish:edge": "node scripts/publish-edge.mjs",
+    "publish:amo": "node scripts/publish-amo.mjs"
+  }
+}

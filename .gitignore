@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+dist/
+tabonce-extension.zip
+.env
+.env.*
+*.pem
+*service-account*.json
+
+# Local marketing & social media production assets (kept local, excluded from public repo)
+marketing/
+xiaohongshu-slides/
+TabOnce-小红书讲解视频.mp4
+TabOnce-口播时间轴提词卡.md
+TabOnce-安装指南.png

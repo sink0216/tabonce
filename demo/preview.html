@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TabOnce 视觉与交互预览台</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef2f7;
+        --panel: rgba(255, 255, 255, 0.78);
+        --border: rgba(15, 23, 42, 0.09);
+        --text: #1d1d1f;
+        --sub: #6e6e73;
+        --blue: #0071e3;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111216;
+          --panel: rgba(255, 255, 255, 0.06);
+          --border: rgba(255, 255, 255, 0.12);
+          --text: #f5f5f7;
+          --sub: #a1a1a6;
+          --blue: #0a84ff;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 36px 24px 60px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+          sans-serif;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--sub);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button,
+      a.btn {
+        appearance: none;
+        text-decoration: none;
+        border: 0.5px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: var(--blue);
+        border-color: transparent;
+        color: #ffffff;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 336px;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .stage {
+        position: relative;
+        min-height: 320px;
+        padding: 80px 20px 20px;
+        border-radius: 20px;
+        background: var(--panel);
+        backdrop-filter: blur(28px);
+        border: 0.5px solid var(--border);
+        overflow: hidden;
+      }
+
+      .stage-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sub);
+        margin-bottom: 10px;
+        max-width: 240px;
+      }
+
+      .popup-frame {
+        box-sizing: content-box;
+        width: 320px;
+        height: 320px;
+        border: 0.5px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.22);
+      }
+
+      .log {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--sub);
+      }
+
+      @media (max-width: 780px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="head">
+        <div>
+          <h1>TabOnce · macOS 2027 视觉预览台</h1>
+          <p>用于快速检查 Light / Dark 模式 Toast 动效、Popup 控件与 Welcome 演示页。</p>
+        </div>
+        <div class="actions">
+          <button class="primary" id="showLightToastBtn" type="button">
+            右上 8px（浅色）
+          </button>
+          <button id="showTopCenterToastBtn" type="button">
+            顶中 6px（浅色）
+          </button>
+          <button id="showDarkToastBtn" type="button">右下 12px（深色）</button>
+          <a class="btn" href="../src/dashboard/dashboard.html" target="_blank" rel="noopener">
+            打开标签页总览 ↗
+          </a>
+          <a class="btn" href="../src/welcome/welcome.html" target="_blank" rel="noopener">
+            打开 Welcome 页 ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="stage" id="toastStage">
+          <div class="stage-label">
+            页面内 Toast 预览区（鼠标悬停可暂停倒计时，点击「仍要双开」验证回调）
+          </div>
+          <div class="log" id="toastLog">等待触发 Toast…</div>
+        </section>
+
+        <section>
+          <iframe
+            class="popup-frame"
+            id="popupFrame"
+            src="../src/popup/popup.html"
+            title="TabOnce Popup 预览"
+          ></iframe>
+        </section>
+      </div>
+    </main>
+
+    <script src="../src/content/toast.js"></script>
+    <script>
+      const stage = document.getElementById("toastStage");
+      const log = document.getElementById("toastLog");
+
+      function trigger(theme, position = "top-right", offsetY = 8) {
+        log.textContent = `已触发 ${theme === "dark" ? "深色" : "浅色"} Toast（${position} · ${offsetY}px）`;
+        globalThis.__TABONCE_SHOW_TOAST__({
+          token: `preview_${theme}_${position}`,
+          theme,
+          position,
+          offsetY,
+          durationMs: 3600,
+          mountTarget: stage,
+          onReopen: () => {
+            log.textContent = "用户点击了「仍要双开」，已触发放行回调。";
+          },
+        });
+      }
+
+      document
+        .getElementById("showLightToastBtn")
+        .addEventListener("click", () => trigger("light", "top-right", 8));
+      document
+        .getElementById("showTopCenterToastBtn")
+        .addEventListener("click", () => trigger("light", "top-center", 6));
+      document
+        .getElementById("showDarkToastBtn")
+        .addEventListener("click", () => trigger("dark", "bottom-right", 12));
+
+      // 默认展示一次右上 8px 浅色 Toast 方便直接截图验收
+      trigger("light", "top-right", 8);
+
+      // 自适应内嵌 Popup 高度，展开抽屉时不裁剪
+      const popupFrame = document.getElementById("popupFrame");
+      function syncPopupHeight() {
+        try {
+          const doc = popupFrame.contentDocument;
+          if (doc?.documentElement) {
+            popupFrame.style.height = `${doc.documentElement.scrollHeight}px`;
+          }
+        } catch {
+          // 忽略跨域情况
+        }
+      }
+      popupFrame.addEventListener("load", () => {
+        syncPopupHeight();
+        try {
+          const observer = new ResizeObserver(syncPopupHeight);
+          observer.observe(popupFrame.contentDocument.body);
+        } catch {
+          // 忽略不支持的情况
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="backTab" x1="46.5" y1="8" x2="46.5" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5AB2FF"/>
+      <stop offset="100%" stop-color="#3A95FF"/>
+    </linearGradient>
+    <linearGradient id="frontTab" x1="81.5" y1="43" x2="81.5" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#0052CC"/>
+    </linearGradient>
+    <mask id="cutoutGap">
+      <rect width="128" height="128" fill="#FFFFFF"/>
+      <rect x="35" y="35" width="93" height="93" rx="26.5" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="77" height="77" rx="19.5" fill="url(#backTab)" mask="url(#cutoutGap)"/>
+  <rect x="43" y="43" width="77" height="77" rx="19.5" fill="url(#frontTab)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="0.75"/>
+</svg>
