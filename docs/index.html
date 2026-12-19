@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TabOnce · Less clutter, more focus</title>
+    <meta
+      name="description"
+      content="TabOnce prevents duplicate document tabs automatically, switches back with an undoable 3-second toast, and organizes open tabs into native Chrome and Edge tab groups."
+    />
+    <meta property="og:title" content="TabOnce · Less clutter, more focus" />
+    <meta
+      property="og:description"
+      content="Automatically switch back to open tabs, keep two copies anytime with Open Anyway, and organize the rest into native browser tab groups."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./assets/en/promo-small-440x280.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon32.png" />
+    <link rel="apple-touch-icon" href="./assets/icon128.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+    <!-- Apple Liquid Glass Floating Navigation Capsule -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-glass">
+        <a class="wordmark" href="#top" aria-label="TabOnce">
+          <img
+            src="./assets/icon128.png"
+            alt=""
+            width="24"
+            height="24"
+            class="wordmark-icon"
+          />
+          <span>TabOnce</span>
+        </a>
+
+        <nav class="topnav" aria-label="Primary">
+          <a href="#motion" data-nav="motion" data-i18n="navHow">How it works</a>
+          <a href="#dashboard" data-nav="dashboard" data-i18n="navDashboard">Dashboard</a>
+          <a href="#rules" data-nav="rules" data-i18n="navRules">URL Rules</a>
+          <a href="#privacy" data-nav="privacy" data-i18n="navPrivacy">Privacy</a>
+          <a href="#install" data-nav="install" data-i18n="navInstall">Install</a>
+        </nav>
+
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button
+            type="button"
+            class="lang-opt"
+            data-lang="en"
+            aria-pressed="true"
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            class="lang-opt"
+            data-lang="zh"
+            aria-pressed="false"
+          >
+            中文
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- =================================================================
+           HERO: Full-viewport asymmetric editorial split (Vibe Motion Cover)
+           ================================================================= -->
+      <section class="hero" id="top">
+        <div class="hero-aura" aria-hidden="true"></div>
+
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-h1">
+              <span class="h1-line" data-i18n="heroLine1">Less clutter</span>
+              <span class="h1-line is-blue" data-i18n="heroLine2">
+                More focus
+              </span>
+            </h1>
+
+            <p class="hero-lead" data-i18n="heroLead">
+              Stop opening the same document five times. TabOnce closes duplicate tabs on arrival, jumps back to the original, and sorts the rest into native browser groups.
+            </p>
+
+            <div class="hero-actions">
+              <a class="cta-primary" href="#install" data-i18n="heroCta">
+                Install Free
+              </a>
+            </div>
+
+            <p class="hero-meta" data-i18n="heroMeta">
+              Chrome, Edge &amp; Quark PC · 100% local · Keeps your New Tab
+            </p>
+          </div>
+
+          <!-- Right-bleeding Oversized macOS Browser Stage (Calm Auto-Loop, Hover to Pause) -->
+          <div class="hero-stage-wrap">
+            <div class="hero-stage" id="heroStage">
+              <div class="browser-chrome">
+                <div class="mac-dots" aria-hidden="true">
+                  <span class="dot-r"></span>
+                  <span class="dot-y"></span>
+                  <span class="dot-g"></span>
+                </div>
+
+                <div class="chrome-tabs" id="heroTabs">
+                  <button type="button" class="ctab is-active" id="heroTabMain">
+                    <span class="ctab-ico ico-doc" aria-hidden="true"></span>
+                    <span class="ctab-text" data-i18n="stageTab1">
+                      Q4 Roadmap
+                    </span>
+                  </button>
+                  <div class="ctab is-dupe" id="heroTabDupe" hidden>
+                    <span class="ctab-ico ico-doc" aria-hidden="true"></span>
+                    <span class="ctab-text" id="heroTabDupeText">
+                      Q4 Roadmap?from=chat
+                    </span>
+                  </div>
+                  <div class="ctab">
+                    <span class="ctab-ico ico-notion" aria-hidden="true">N</span>
+                    <span class="ctab-text" data-i18n="stageTab2">
+                      Team Wiki
+                    </span>
+                  </div>
+                  <div class="ctab">
+                    <span class="ctab-ico ico-figma" aria-hidden="true">F</span>
+                    <span class="ctab-text" data-i18n="stageTab3">
+                      Design Kit
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="stage-replay-ico"
+                  id="heroReplayBtn"
+                  aria-label="Replay duplicate switch"
+                  title="Replay"
+                >
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M13.2 8A5.2 5.2 0 1 1 11.7 4.35M11.7 2.2V4.6H9.3"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="browser-omnibox">
+                <div class="omni-nav" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <div class="omni-url" id="heroOmniUrl">
+                  docs.google.com / document / Q4-Roadmap
+                </div>
+              </div>
+
+              <!-- Authentic Q4 Roadmap Gantt Document -->
+              <div class="browser-doc">
+                <div class="doc-canvas">
+                  <div class="doc-header">
+                    <h2 class="doc-title" data-i18n="docTitle">Q4 Roadmap</h2>
+                    <p class="doc-sub" data-i18n="docSub">
+                      Product launch / October – December
+                    </p>
+                  </div>
+
+                  <div class="gantt">
+                    <div class="gantt-head">
+                      <span></span>
+                      <span data-i18n="ganttM1">October</span>
+                      <span data-i18n="ganttM2">November</span>
+                      <span data-i18n="ganttM3">December</span>
+                    </div>
+
+                    <div class="gantt-row">
+                      <span class="gantt-label" data-i18n="ganttR1">Research</span>
+                      <div class="gantt-track">
+                        <div class="gantt-bar bar-sky" style="left: 2%; width: 42%"></div>
+                      </div>
+                    </div>
+
+                    <div class="gantt-row">
+                      <span class="gantt-label" data-i18n="ganttR2">Design</span>
+                      <div class="gantt-track">
+                        <div class="gantt-bar bar-blue" style="left: 26%; width: 40%"></div>
+                      </div>
+                    </div>
+
+                    <div class="gantt-row">
+                      <span class="gantt-label" data-i18n="ganttR3">Build</span>
+                      <div class="gantt-track">
+                        <div class="gantt-bar bar-ink" style="left: 48%; width: 44%"></div>
+                      </div>
+                    </div>
+
+                    <div class="gantt-row">
+                      <span class="gantt-label" data-i18n="ganttR4">Launch</span>
+                      <div class="gantt-track">
+                        <div class="gantt-bar bar-sky" style="left: 78%; width: 20%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Signature Breaking-Edge Liquid Glass Toast -->
+              <div
+                class="hero-toast"
+                id="heroToast"
+                role="status"
+                aria-live="polite"
+              >
+                <img
+                  src="./assets/icon128.png"
+                  alt=""
+                  width="28"
+                  height="28"
+                  class="hero-toast-icon"
+                />
+                <span class="hero-toast-msg" id="heroToastMsg" data-i18n="toastSwitched">
+                  Switched to existing tab
+                </span>
+                <span class="hero-toast-sep" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  class="hero-toast-btn"
+                  id="heroToastBtn"
+                  data-i18n="toastOpenAnyway"
+                >
+                  Open Anyway
+                </button>
+                <div class="hero-toast-track" aria-hidden="true">
+                  <div class="hero-toast-fill" id="heroToastFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 1: Kinetic Tab Bar Collapse (Vibe Motion Signature Scene)
+           ================================================================= -->
+      <section class="chapter chapter-band" id="motion">
+        <div class="shell">
+          <div class="chapter-head split-head" data-reveal>
+            <h2 class="chapter-h2" data-i18n="m1Title">
+              Thirty open tabs. Half are duplicates.
+            </h2>
+            <p class="chapter-sub" data-i18n="m1Sub">
+              Links shared in chat carry tracking parameters and anchors. Browsers treat every click as a brand new tab. TabOnce recognizes the underlying document and collapses clutter automatically.
+            </p>
+          </div>
+
+          <div class="collapse-stage" id="collapseStage" data-state="after" data-reveal data-reveal-delay="1">
+            <div class="collapse-toolbar">
+              <div class="collapse-metric">
+                <strong id="collapseCount">3</strong>
+                <span id="collapseCountLabel" data-i18n="m1CountAfter">
+                  clean tabs left · 5 duplicates prevented
+                </span>
+              </div>
+
+              <div class="mode-switch" role="group" aria-label="Before and after comparison">
+                <button
+                  type="button"
+                  class="mode-btn"
+                  data-collapse-mode="before"
+                  aria-pressed="false"
+                  data-i18n="m1Before"
+                >
+                  Without TabOnce
+                </button>
+                <button
+                  type="button"
+                  class="mode-btn is-active"
+                  data-collapse-mode="after"
+                  aria-pressed="true"
+                  data-i18n="m1After"
+                >
+                  With TabOnce
+                </button>
+              </div>
+            </div>
+
+            <div class="kinetic-browser">
+              <div class="kinetic-dots" aria-hidden="true">
+                <span class="dot-r"></span>
+                <span class="dot-y"></span>
+                <span class="dot-g"></span>
+              </div>
+
+              <div class="kinetic-strip" id="kineticStrip" aria-live="polite">
+                <div class="ktab is-keep" data-role="keep">
+                  <span class="ktab-dot is-blue"></span>
+                  <span data-i18n="ktab1">Q4 Roadmap</span>
+                </div>
+                <div class="ktab is-dup" data-role="dup">
+                  <span class="ktab-dot is-muted"></span>
+                  <span data-i18n="ktab2">Q4 Roadmap?from=chat</span>
+                </div>
+                <div class="ktab is-dup" data-role="dup">
+                  <span class="ktab-dot is-muted"></span>
+                  <span data-i18n="ktab3">Q4 Roadmap#timeline</span>
+                </div>
+                <div class="ktab is-keep" data-role="keep">
+                  <span class="ktab-dot is-ink"></span>
+                  <span data-i18n="ktab4">Design Spec · Figma</span>
+                </div>
+                <div class="ktab is-dup" data-role="dup">
+                  <span class="ktab-dot is-muted"></span>
+                  <span data-i18n="ktab5">Design Spec (2)</span>
+                </div>
+                <div class="ktab is-keep" data-role="keep">
+                  <span class="ktab-dot is-blue"></span>
+                  <span data-i18n="ktab6">PR #284 · GitHub</span>
+                </div>
+                <div class="ktab is-dup" data-role="dup">
+                  <span class="ktab-dot is-muted"></span>
+                  <span data-i18n="ktab7">PR #284#discussion</span>
+                </div>
+                <div class="ktab is-dup" data-role="dup">
+                  <span class="ktab-dot is-muted"></span>
+                  <span data-i18n="ktab8">Q4 Roadmap?usp=share</span>
+                </div>
+              </div>
+
+              <span class="kinetic-pill" id="kineticBadge" data-i18n="m1BadgeAfter">
+                5 duplicates closed
+              </span>
+            </div>
+
+            <div class="collapse-rules-row">
+              <div class="rule-note">
+                <strong data-i18n="m1Rule1T">Never closes intentional copies</strong>
+                <span data-i18n="m1Rule1D">
+                  Right-click Duplicate Tab, reloads, and address-bar clones pass straight through.
+                </span>
+              </div>
+              <div class="rule-note">
+                <strong data-i18n="m1Rule2T">Always one click away from side-by-side</strong>
+                <span data-i18n="m1Rule2D">
+                  Hover the 3-second toast to pause, or click Open Anyway to keep both open.
+                </span>
+              </div>
+              <div class="rule-note">
+                <strong data-i18n="m1Rule3T">Preserves distinct document actions</strong>
+                <span data-i18n="m1Rule3D">
+                  Google Docs /copy, Figma /proto, and GitHub PR /files stay independent.
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 2: Three Live Interactive Product Showcases (Scroll Reveal)
+           ================================================================= -->
+      <section class="chapter" id="dashboard">
+        <div class="shell showcase-stack">
+          <!-- Showcase A: LIVE Native Tab Groups Dashboard -->
+          <article class="editorial-row">
+            <div class="interactive-stage" id="demoDashboard" data-reveal>
+              <div class="demo-window">
+                <div class="demo-chrome">
+                  <div class="mac-dots" aria-hidden="true">
+                    <span class="dot-r"></span>
+                    <span class="dot-y"></span>
+                    <span class="dot-g"></span>
+                  </div>
+                  <span class="demo-chrome-title" data-i18n="dChrome">
+                    TabOnce · Dashboard
+                  </span>
+                  <span class="demo-chrome-stat" id="dashStatText">
+                    6 tabs · 3 groups
+                  </span>
+                </div>
+
+                <div class="demo-body">
+                  <!-- Live Smart Grouping Banner -->
+                  <div class="dash-banner" id="dashBanner">
+                    <div class="dash-banner-copy">
+                      <strong id="dashBannerTitle" data-i18n="dSuggestTitle">
+                        Smart Grouping · 3 ungrouped tabs
+                      </strong>
+                      <span id="dashBannerSub" data-i18n="dSuggestSub">
+                        Match domains and native group names locally
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      class="dash-apply-btn"
+                      id="dashApplyBtn"
+                      data-i18n="dApplyAll"
+                    >
+                      Apply All
+                    </button>
+                  </div>
+
+                  <!-- Live Cross-Window Search -->
+                  <div class="dash-search-bar">
+                    <svg class="dash-search-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <circle cx="7.2" cy="7.2" r="4.8" stroke="currentColor" stroke-width="1.5" />
+                      <path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <input
+                      type="search"
+                      id="dashSearchInput"
+                      class="dash-search-input"
+                      placeholder="Filter tabs by title or domain..."
+                      aria-label="Filter demo tabs"
+                    />
+                    <span class="dash-kbd" aria-hidden="true">⌥⇧O</span>
+                  </div>
+
+                  <!-- Dynamic Interactive Groups Grid -->
+                  <div class="dash-groups-grid" id="dashGroupsGrid"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="editorial-text" data-reveal data-reveal-delay="1">
+              <h2 class="editorial-h2" data-i18n="s1Title">
+                Organize open tabs into native browser groups
+              </h2>
+              <p class="editorial-p" data-i18n="s1Desc">
+                Press Alt+Shift+O (⌥⇧O on Mac) whenever you want clarity. TabOnce never hijacks your New Tab page and stays synced with native Chrome and Edge tab groups.
+              </p>
+              <ul class="clean-list">
+                <li data-i18n="s1Li1">Optional background Auto Smart Grouping that respects manual ungrouping</li>
+                <li data-i18n="s1Li2">Click any group color dot to recolor, collapse inline, or apply suggestions in one click</li>
+                <li data-i18n="s1Li3">Instant cross-window search and one-key ⌘Z undo</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Showcase B: LIVE Inactive Cleanup & 60s Undo (Reversed) -->
+          <article class="editorial-row is-reversed">
+            <div class="interactive-stage" id="demoInsights" data-reveal>
+              <div class="demo-window">
+                <div class="demo-chrome">
+                  <div class="mac-dots" aria-hidden="true">
+                    <span class="dot-r"></span>
+                    <span class="dot-y"></span>
+                    <span class="dot-g"></span>
+                  </div>
+                  <span class="demo-chrome-title" data-i18n="inChrome">
+                    TabOnce · Smart Insights
+                  </span>
+                  <div class="threshold-switch" id="thresholdSwitch" role="group" aria-label="Inactive threshold">
+                    <button type="button" class="thr-btn" data-thr="24" aria-pressed="false">24h</button>
+                    <button type="button" class="thr-btn is-active" data-thr="72" aria-pressed="true" data-i18n="inThr3d">3d</button>
+                    <button type="button" class="thr-btn" data-thr="168" aria-pressed="false" data-i18n="inThr7d">7d</button>
+                  </div>
+                </div>
+
+                <div class="demo-body">
+                  <div class="insights-head">
+                    <strong data-i18n="inHeading">Inactive Tabs</strong>
+                    <div class="insights-head-right">
+                      <span class="insights-saved-pill" id="insightsSavedPill" hidden></span>
+                      <button type="button" class="demo-reset-btn" id="insightsResetBtn" hidden data-i18n="demoReset">
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="insights-list" id="insightsList"></div>
+
+                  <p class="insights-note" id="insightsNote" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <!-- Live 60-Second Floating Undo Bar -->
+              <div class="undo-float-bar" id="insightsUndoBar" hidden role="status" aria-live="polite">
+                <span class="undo-dot" aria-hidden="true"></span>
+                <span class="undo-msg" id="insightsUndoMsg"></span>
+                <button type="button" class="undo-btn" id="insightsUndoBtn"></button>
+              </div>
+            </div>
+
+            <div class="editorial-text" data-reveal data-reveal-delay="1">
+              <h2 class="editorial-h2" data-i18n="s2Title">
+                Spot forgotten tabs without losing essentials
+              </h2>
+              <p class="editorial-p" data-i18n="s2Desc">
+                By combining idle time with visit frequency, TabOnce separates genuinely abandoned tabs from pages you rely on every week.
+              </p>
+              <ul class="clean-list">
+                <li data-i18n="s2Li1">Switch 24h, 3-day, or 7-day thresholds above to preview real-time triage</li>
+                <li data-i18n="s2Li2">Active, pinned, and audio-playing tabs stay protected automatically</li>
+                <li data-i18n="s2Li3">60-second undo restores closed tabs back to their original window and group</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Showcase C: LIVE Anchored Minimal Popup -->
+          <article class="editorial-row">
+            <div class="interactive-stage is-popup-stage" id="demoPopup" data-reveal>
+              <div class="demo-window popup-backdrop-win">
+                <div class="demo-chrome">
+                  <div class="mac-dots" aria-hidden="true">
+                    <span class="dot-r"></span>
+                    <span class="dot-y"></span>
+                    <span class="dot-g"></span>
+                  </div>
+                  <div class="mini-url-pill" id="popMiniUrl">
+                    docs.google.com/document/Q4-Roadmap
+                  </div>
+                  <button
+                    type="button"
+                    class="toolbar-ext-btn is-open"
+                    id="popToolbarBtn"
+                    aria-expanded="true"
+                    aria-label="Toggle TabOnce popup"
+                  >
+                    <img src="./assets/icon128.png" alt="" width="18" height="18" />
+                  </button>
+                </div>
+
+                <div class="popup-stage-inner">
+                  <!-- Quiet Background Document Preview -->
+                  <div class="popup-bg-doc" aria-hidden="true">
+                    <div class="bg-doc-title" data-i18n="popBgTitle">Q4 Launch Schedule</div>
+                    <div class="bg-doc-row">
+                      <span data-i18n="popBg1">Native Tab Groups Sync</span>
+                      <em data-i18n="popBgDone">Shipped</em>
+                    </div>
+                    <div class="bg-doc-row">
+                      <span data-i18n="popBg2">17 Platform Normalizers</span>
+                      <em data-i18n="popBgDone">Shipped</em>
+                    </div>
+                    <div class="bg-doc-row">
+                      <span data-i18n="popBg3">Inactive Cleanup &amp; 60s Undo</span>
+                      <em data-i18n="popBgDone">Shipped</em>
+                    </div>
+                  </div>
+
+                  <!-- Live Interactive Anchored Popup -->
+                  <div class="live-popup is-open" id="livePopup">
+                    <div class="lp-head">
+                      <div class="lp-brand">
+                        <img src="./assets/icon128.png" alt="" width="24" height="24" />
+                        <div>
+                          <strong>TabOnce</strong>
+                          <span id="popMasterSub" data-i18n="popSubOn">
+                            Auto-switches back to open tabs
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="ios-switch is-on"
+                        id="popMasterSwitch"
+                        role="switch"
+                        aria-checked="true"
+                        aria-label="Enable duplicate protection"
+                      >
+                        <span class="ios-thumb"></span>
+                      </button>
+                    </div>
+
+                    <div class="lp-card lp-overview">
+                      <div>
+                        <div class="lp-ov-top">
+                          <strong data-i18n="popDashTitle">Tab Dashboard</strong>
+                          <span class="lp-badge" id="popSavedBadge" data-i18n="popSavedCount">
+                            Saved 3
+                          </span>
+                        </div>
+                        <span class="lp-sub" data-i18n="popOvSub">
+                          14 tabs · 3 inactive to review
+                        </span>
+                      </div>
+                      <a class="lp-pill-link" href="#dashboard" data-i18n="popOpenDash">
+                        Clean up
+                      </a>
+                    </div>
+
+                    <div class="lp-card lp-site">
+                      <div class="lp-site-info">
+                        <strong id="popSiteHost">docs.google.com</strong>
+                        <span id="popSiteState" data-i18n="popSiteActive">
+                          Duplicate guard active
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        class="lp-outline-btn"
+                        id="popSiteBtn"
+                        data-i18n="popPauseHere"
+                      >
+                        Pause here
+                      </button>
+                    </div>
+
+                    <div class="lp-card lp-prefs">
+                      <div class="lp-pref-row">
+                        <div>
+                          <strong data-i18n="popAutoTitle">Auto Smart Grouping</strong>
+                          <span id="popAutoSub" data-i18n="popAutoOn">
+                            Organizes new tabs automatically
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          class="ios-switch is-on"
+                          id="popAutoSwitch"
+                          role="switch"
+                          aria-checked="true"
+                          aria-label="Enable auto smart grouping"
+                        >
+                          <span class="ios-thumb"></span>
+                        </button>
+                      </div>
+
+                      <div class="lp-wl-wrap">
+                        <button
+                          type="button"
+                          class="lp-wl-toggle"
+                          id="popWlToggle"
+                          aria-expanded="false"
+                        >
+                          <span data-i18n="popWlLabel">Whitelist</span>
+                          <span class="lp-wl-right">
+                            <span id="popWlCount">0</span>
+                            <svg class="lp-chev" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                          </span>
+                        </button>
+                        <div class="lp-wl-drawer" id="popWlDrawer" hidden></div>
+                      </div>
+                    </div>
+
+                    <div class="lp-foot">
+                      <span data-i18n="popFootStat">Blocked 2 duplicates today</span>
+                      <a href="#faq" data-i18n="popFootGuide">Guide</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="editorial-text" data-reveal data-reveal-delay="1">
+              <h2 class="editorial-h2" data-i18n="s3Title">
+                Quiet when working. Ready in one click.
+              </h2>
+              <p class="editorial-p" data-i18n="s3Desc">
+                Click the switches or toolbar icon on the left to test it live. Pause a site in one click, manage your whitelist, or jump into your Save for Later list.
+              </p>
+              <ul class="clean-list">
+                <li data-i18n="s3Li1">Zero accounts, zero telemetry, zero remote servers</li>
+                <li data-i18n="s3Li2">One-click site whitelist for workflows that need side-by-side copies</li>
+                <li data-i18n="s3Li3">Built-in Save for Later sidebar with unread counter and archive</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 3: Interactive URL Normalizer Workbench
+           ================================================================= -->
+      <section class="chapter chapter-band" id="rules">
+        <div class="shell">
+          <div class="chapter-head split-head" data-reveal>
+            <h2 class="chapter-h2" data-i18n="rTitle">
+              Built-in intelligence for 14+ work platforms
+            </h2>
+            <p class="chapter-sub" data-i18n="rSub">
+              No regex to write. Select any platform to inspect how TabOnce strips tracking noise while preserving real document identity.
+            </p>
+          </div>
+
+          <div class="norm-workbench" data-reveal data-reveal-delay="1">
+            <div class="platform-bar" id="platformBar" role="tablist" aria-label="Supported platforms"></div>
+
+            <div class="norm-diff" id="normDiff">
+              <div class="norm-col">
+                <span class="norm-tag" data-i18n="rIncoming">INCOMING DUPLICATE URL</span>
+                <code class="norm-url" id="normRawUrl"></code>
+              </div>
+              <div class="norm-connector" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path d="M4 9H14M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="norm-col">
+                <span class="norm-tag is-blue" data-i18n="rCanonical">NORMALIZED CANONICAL KEY</span>
+                <code class="norm-key" id="normCanonKey"></code>
+              </div>
+              <p class="norm-explain" id="normExplain"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 4: Minimal Hairline Privacy Ledger
+           ================================================================= -->
+      <section class="chapter" id="privacy">
+        <div class="shell privacy-grid">
+          <div class="privacy-intro" data-reveal>
+            <h2 class="chapter-h2" data-i18n="pTitle">
+              Your tabs never leave your browser
+            </h2>
+            <p class="chapter-sub" data-i18n="pSub">
+              TabOnce is built in plain, unminified JavaScript under Manifest V3. Every permission is minimal and verifiable.
+            </p>
+            <a
+              class="quiet-link"
+              id="privacyLink"
+              href="https://gist.github.com/sink0216/7f405aae19585eecf9df2614abfb5c1a"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="pPolicy"
+            >
+              Read full privacy policy
+            </a>
+          </div>
+
+          <dl class="ledger" data-reveal data-reveal-delay="1">
+            <div class="ledger-row">
+              <dt><code>tabs</code> &amp; <code>webNavigation</code></dt>
+              <dd data-i18n="pTabs">
+                Compare open tab URLs locally, respect intentional duplicates, and switch back to the original tab.
+              </dd>
+            </div>
+            <div class="ledger-row">
+              <dt><code>tabGroups</code></dt>
+              <dd data-i18n="pGroups">
+                Read and update native Chrome and Edge tab group names, colors, and collapsed states locally.
+              </dd>
+            </div>
+            <div class="ledger-row">
+              <dt><code>storage</code></dt>
+              <dd data-i18n="pStorage">
+                Persist preferences, whitelist domains, visit counts, 60-second undo snapshots, and Save for Later on device.
+              </dd>
+            </div>
+            <div class="ledger-row">
+              <dt><code>scripting</code> (17 doc hosts)</dt>
+              <dd data-i18n="pScripting">
+                Scoped strictly to 17 work platforms to display the 3-second Open Anyway toast. Never reads webpage text.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 5: Hairline Install Band
+           ================================================================= -->
+      <section class="chapter chapter-band" id="install">
+        <div class="shell">
+          <div class="install-head" data-reveal>
+            <h2 class="chapter-h2" data-i18n="iTitle">
+              Install TabOnce for free
+            </h2>
+            <p class="chapter-sub" id="installSub" data-i18n="iSubReview">
+              Chrome Web Store and Edge Add-ons v1.2.0 are currently under official review. Links go live automatically once approved.
+            </p>
+          </div>
+
+          <div class="install-rows" data-reveal data-reveal-delay="1">
+            <div class="install-row">
+              <div class="install-info">
+                <div class="install-name-line">
+                  <h3 data-i18n="iChromeT">Chrome Web Store</h3>
+                  <span class="install-status" id="chromeStatus">In Review</span>
+                </div>
+                <p data-i18n="iChromeD">
+                  Google Chrome, Arc, Brave, Vivaldi, and Chromium browsers with automatic updates.
+                </p>
+              </div>
+              <a
+                class="cta-primary"
+                id="chromeBtn"
+                href="https://chromewebstore.google.com/detail/ccoicbklcblhpfihmaejbgjbddkacehh"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="iChromeBtnReview"
+              >
+                Chrome Store
+              </a>
+            </div>
+
+            <div class="install-row">
+              <div class="install-info">
+                <div class="install-name-line">
+                  <h3 data-i18n="iEdgeT">Microsoft Edge Add-ons</h3>
+                  <span class="install-status" id="edgeStatus">In Review</span>
+                </div>
+                <p data-i18n="iEdgeD">
+                  Official Edge store with direct one-click installation worldwide and automatic updates.
+                </p>
+              </div>
+              <a
+                class="cta-secondary"
+                id="edgeBtn"
+                href="https://microsoftedge.microsoft.com/addons/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="iEdgeBtnReview"
+              >
+                Edge Store
+              </a>
+            </div>
+
+            <div class="install-row">
+              <div class="install-info">
+                <div class="install-name-line">
+                  <h3 data-i18n="iQuarkT">Quark PC &amp; Offline ZIP</h3>
+                  <span class="install-status is-live" data-i18n="iQuarkStatus">Available</span>
+                </div>
+                <p data-i18n="iQuarkD">
+                  Download the verified ZIP from GitHub Releases and load in Developer Mode on quark://extensions/.
+                </p>
+              </div>
+              <a
+                class="cta-secondary"
+                id="quarkBtn"
+                href="https://github.com/sink0216/tabonce/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="iQuarkBtn"
+              >
+                GitHub Releases
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           CHAPTER 6: Clean Hairline FAQ (Directional Chevrons)
+           ================================================================= -->
+      <section class="chapter" id="faq">
+        <div class="shell faq-shell">
+          <h2 class="chapter-h2" data-i18n="fTitle" data-reveal>Questions</h2>
+
+          <div class="faq-ledger" data-reveal data-reveal-delay="1">
+            <details class="faq-row" open>
+              <summary>
+                <span data-i18n="f1Q">
+                  What if I intentionally want two copies of the same document open?
+                </span>
+                <svg class="faq-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <p data-i18n="f1A">
+                Click Open Anyway in the 3-second toast, use your browser's Duplicate Tab or reload shortcut (always respected), or pause the site in one click from the popup whitelist.
+              </p>
+            </details>
+
+            <details class="faq-row">
+              <summary>
+                <span data-i18n="f2Q">Does TabOnce replace my New Tab page?</span>
+                <svg class="faq-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <p data-i18n="f2A">
+                No. Your default New Tab stays untouched. The TabOnce dashboard opens on demand when you click the icon or press Alt+Shift+O (⌥⇧O on Mac).
+              </p>
+            </details>
+
+            <details class="faq-row">
+              <summary>
+                <span data-i18n="f3Q">
+                  Does duplicate protection work on regular websites too?
+                </span>
+                <svg class="faq-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <p data-i18n="f3A">
+                Yes. Duplicate switching works on all normal websites. To keep permissions minimal, the in-page toast injects only on the 17 supported work platforms; on regular sites, the toolbar badge flashes and the popup shows Open Anyway.
+              </p>
+            </details>
+
+            <details class="faq-row">
+              <summary>
+                <span data-i18n="f4Q">
+                  Is TabOnce free, and does it send data anywhere?
+                </span>
+                <svg class="faq-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <p data-i18n="f4A">
+                Completely free and 100% local. There are no servers, no accounts, and no analytics.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <div class="footer-left">
+          <img src="./assets/icon128.png" alt="" width="20" height="20" />
+          <span>TabOnce v1.2.0</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span data-i18n="footCredit">Built by Ashwaka</span>
+        </div>
+        <div class="footer-right">
+          <a
+            href="https://gist.github.com/sink0216/7f405aae19585eecf9df2614abfb5c1a"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footPrivacy"
+          >
+            Privacy
+          </a>
+          <a
+            href="https://github.com/sink0216/tabonce"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <span data-i18n="footThanks">Dashboard inspired by tab-out (MIT)</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

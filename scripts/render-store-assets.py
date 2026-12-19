@@ -1465,48 +1465,51 @@ def build_promo_small_html(lang: str = "en") -> str:
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    color: #ffffff;
+    color: #0f172a;
     background:
-      radial-gradient(circle at 82% 24%, rgba(90, 178, 255, 0.36) 0%, transparent 56%),
-      radial-gradient(circle at 18% 88%, rgba(10, 132, 255, 0.22) 0%, transparent 52%),
-      linear-gradient(135deg, #061022 0%, #091d48 52%, #0a42a8 100%);
+      radial-gradient(circle at 86% 22%, rgba(56, 156, 255, 0.22) 0%, rgba(10, 132, 255, 0.07) 42%, transparent 66%),
+      radial-gradient(circle at 12% 88%, rgba(90, 178, 255, 0.16) 0%, transparent 50%),
+      linear-gradient(145deg, #f8fbff 0%, #edf4fe 56%, #e2eeff 100%);
   }}
 
   .watermark {{
     position: absolute;
-    right: -18px;
-    top: 22px;
-    width: 170px;
-    height: 170px;
+    right: -12px;
+    top: 24px;
+    width: 176px;
+    height: 176px;
     pointer-events: none;
-    opacity: 0.14;
   }}
   .wm-back {{
     position: absolute;
     left: 0;
     top: 0;
-    width: 102px;
-    height: 102px;
+    width: 104px;
+    height: 104px;
     border-radius: 26px;
-    border: 2px solid #93c5fd;
+    background: rgba(255, 255, 255, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }}
   .wm-front {{
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 102px;
-    height: 102px;
+    width: 104px;
+    height: 104px;
     border-radius: 26px;
-    background: linear-gradient(135deg, #60b7ff, #0a84ff);
+    background: linear-gradient(145deg, rgba(90, 178, 255, 0.28), rgba(10, 132, 255, 0.18));
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: 0 14px 32px rgba(10, 132, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }}
 
   .icon {{
     position: relative;
     z-index: 1;
-    width: 58px;
-    height: 58px;
+    width: 56px;
+    height: 56px;
     display: block;
-    filter: drop-shadow(0 12px 24px rgba(10, 132, 255, 0.45));
+    filter: drop-shadow(0 10px 20px rgba(10, 132, 255, 0.28));
   }}
 
   .titles {{
@@ -1519,19 +1522,19 @@ def build_promo_small_html(lang: str = "en") -> str:
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.08;
-    color: #ffffff;
+    color: #0f172a;
   }}
   .titles .tagline {{
     margin: 7px 0 4px;
     font-size: {p['tagline_size']};
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.94);
+    font-weight: 650;
+    color: #0066e5;
   }}
   .titles .sub {{
     margin: 0;
     font-size: 12px;
     font-weight: 500;
-    color: rgba(191, 219, 254, 0.76);
+    color: #526074;
   }}
 </style>
 </head>
