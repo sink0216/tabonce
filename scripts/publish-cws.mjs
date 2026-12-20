@@ -10,6 +10,7 @@ const VALID_PUBLISH_TYPES = new Set([
   "DEFAULT_PUBLISH",
   "STAGED_PUBLISH",
   "UPLOAD_ONLY",
+  "CANCEL_SUBMISSION",
 ]);
 
 function base64UrlEncode(input) {
@@ -261,6 +262,103 @@ export async function waitForUploadComplete({
   );
 }
 
+export async function fetchItemStatus({
+  publisherId,
+  itemId,
+  accessToken,
+  fetchImpl = fetch,
+}) {
+  const url = `https://chromewebstore.googleapis.com/v2/publishers/${encodeURIComponent(
+    publisherId
+  )}/items/${encodeURIComponent(itemId)}:fetchStatus`;
+
+  const res = await fetchImpl(url, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch item status (${await readResponseError(res)})`);
+  }
+
+  return res.json();
+}
+
+export async function cancelSubmission({
+  publisherId,
+  itemId,
+  accessToken,
+  fetchImpl = fetch,
+}) {
+  const url = `https://chromewebstore.googleapis.com/v2/publishers/${encodeURIComponent(
+    publisherId
+  )}/items/${encodeURIComponent(itemId)}:cancelSubmission`;
+
+  const res = await fetchImpl(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      `Failed to cancel pending submission (${await readResponseError(res)})`
+    );
+  }
+
+  const text = await res.text().catch(() => "");
+  if (!text.trim()) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { raw: text };
+  }
+}
+
+export async function cancelPendingSubmissionIfNeeded({
+  publisherId,
+  itemId,
+  accessToken,
+  fetchImpl = fetch,
+}) {
+  const status = await fetchItemStatus({
+    publisherId,
+    itemId,
+    accessToken,
+    fetchImpl,
+  });
+
+  const publishedState = status?.publishedItemRevisionStatus?.state || "NONE";
+  const submittedState = status?.submittedItemRevisionStatus?.state || "NONE";
+
+  if (submittedState !== "PENDING_REVIEW") {
+    return {
+      cancelled: false,
+      publishedState,
+      submittedState,
+      status,
+    };
+  }
+
+  const cancelResult = await cancelSubmission({
+    publisherId,
+    itemId,
+    accessToken,
+    fetchImpl,
+  });
+
+  return {
+    cancelled: true,
+    publishedState,
+    submittedState,
+    status,
+    cancelResult,
+  };
+}
+
 export async function publishItem({
   publisherId,
   itemId,
@@ -290,6 +388,7 @@ export async function publishItem({
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
   const dryRun = argv.includes("--dry-run");
+  const cancelOnlyFlag = argv.includes("--cancel-only");
   const rootDir = path.resolve(import.meta.dirname, "..");
 
   const manifestPath = path.join(rootDir, "manifest.json");
@@ -303,23 +402,32 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     validateTagMatchesManifest(env.GITHUB_REF, manifestVersion);
   }
 
-  const zipPath = path.resolve(rootDir, env.CWS_ZIP_PATH || "tabonce-extension.zip");
-  if (!fs.existsSync(zipPath)) {
-    throw new Error(`ZIP package not found at ${zipPath}`);
-  }
-  const zipStats = fs.statSync(zipPath);
-  if (zipStats.size <= 0) {
-    throw new Error(`ZIP package at ${zipPath} is empty`);
-  }
-
   const itemId = (env.CWS_EXTENSION_ID || DEFAULT_EXTENSION_ID).trim();
   const publisherId = (env.CWS_PUBLISHER_ID || "").trim();
-  const publishType = (env.CWS_PUBLISH_TYPE || "DEFAULT_PUBLISH").trim();
+  const publishType = cancelOnlyFlag
+    ? "CANCEL_SUBMISSION"
+    : (env.CWS_PUBLISH_TYPE || "DEFAULT_PUBLISH").trim();
+  const isCancelOnly = publishType === "CANCEL_SUBMISSION";
+  const autoCancelPending = /^(1|true|yes)$/i.test(
+    String(env.CWS_CANCEL_PENDING || "").trim()
+  );
 
   if (!VALID_PUBLISH_TYPES.has(publishType)) {
     throw new Error(
-      `Invalid CWS_PUBLISH_TYPE "${publishType}". Expected DEFAULT_PUBLISH, STAGED_PUBLISH, or UPLOAD_ONLY.`
+      `Invalid CWS_PUBLISH_TYPE "${publishType}". Expected DEFAULT_PUBLISH, STAGED_PUBLISH, UPLOAD_ONLY, or CANCEL_SUBMISSION.`
     );
+  }
+
+  const zipPath = path.resolve(rootDir, env.CWS_ZIP_PATH || "tabonce-extension.zip");
+  let zipStats = null;
+  if (!isCancelOnly) {
+    if (!fs.existsSync(zipPath)) {
+      throw new Error(`ZIP package not found at ${zipPath}`);
+    }
+    zipStats = fs.statSync(zipPath);
+    if (zipStats.size <= 0) {
+      throw new Error(`ZIP package at ${zipPath} is empty`);
+    }
   }
 
   if (dryRun) {
@@ -333,7 +441,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
       [
         "[publish-cws] Dry run summary:",
         `  version: ${manifestVersion}`,
-        `  zipPath: ${zipPath} (${zipStats.size} bytes)`,
+        `  zipPath: ${zipPath}${zipStats ? ` (${zipStats.size} bytes)` : " (skipped for cancel)"}`,
         `  itemId: ${itemId}`,
         `  publishType: ${publishType}`,
         `  hasPublisherId: ${Boolean(publisherId)}`,
@@ -355,6 +463,30 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     `[publish-cws] Authenticating via ${authConfig.mode} for item ${itemId} (v${manifestVersion})...`
   );
   const accessToken = await getAccessToken(authConfig);
+
+  if (isCancelOnly || autoCancelPending) {
+    console.log("[publish-cws] Checking current Chrome Web Store item status...");
+    const cancelOutcome = await cancelPendingSubmissionIfNeeded({
+      publisherId,
+      itemId,
+      accessToken,
+    });
+    console.log(
+      `[publish-cws] Status before action: published=${cancelOutcome.publishedState}, submitted=${cancelOutcome.submittedState}`
+    );
+    if (cancelOutcome.cancelled) {
+      console.log("[publish-cws] Pending review submission cancelled and reverted to draft.");
+    } else {
+      console.log("[publish-cws] No PENDING_REVIEW submission found; nothing to cancel.");
+    }
+    if (isCancelOnly) {
+      return {
+        cancelled: cancelOutcome.cancelled,
+        publishedState: cancelOutcome.publishedState,
+        submittedState: cancelOutcome.submittedState,
+      };
+    }
+  }
 
   console.log(
     `[publish-cws] Uploading ${path.basename(zipPath)} (${zipStats.size} bytes)...`

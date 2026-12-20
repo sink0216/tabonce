@@ -30,6 +30,7 @@ on:
           - DEFAULT_PUBLISH
           - STAGED_PUBLISH
           - UPLOAD_ONLY
+          - CANCEL_SUBMISSION
 
 permissions:
   contents: write
@@ -60,14 +61,17 @@ jobs:
           '
 
       - name: Build multi-browser packages (Chrome / Edge / Quark PC / Firefox)
+        if: inputs.cws_publish_type != 'CANCEL_SUBMISSION'
         run: npm run build
 
       - name: Generate Quark PC release checksum
+        if: inputs.cws_publish_type != 'CANCEL_SUBMISSION'
         run: |
           (cd dist && sha256sum tabonce-quark-v*.zip > SHA256SUMS-quark.txt)
           cat dist/SHA256SUMS-quark.txt
 
       - name: Upload all build artifacts (for CI archival & debugging)
+        if: inputs.cws_publish_type != 'CANCEL_SUBMISSION'
         uses: actions/upload-artifact@v4
         with:
           name: tabonce-multi-browser-${{ github.ref_name }}

@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import {
   CWS_SCOPE,
+  cancelPendingSubmissionIfNeeded,
+  cancelSubmission,
   createServiceAccountJwt,
+  fetchItemStatus,
   getAccessToken,
   normalizeTagVersion,
   parseServiceAccountJson,
@@ -207,4 +210,69 @@ test("getAccessToken, uploadPackage, waitForUploadComplete, and publishItem work
       }),
     /FAILED/
   );
+});
+
+test("fetchItemStatus, cancelSubmission, and cancelPendingSubmissionIfNeeded handle pending review cleanly", async () => {
+  const calls = [];
+  let submittedState = "PENDING_REVIEW";
+
+  const mockFetch = async (url, opts) => {
+    calls.push({ url, method: opts.method });
+    if (url.endsWith(":fetchStatus")) {
+      return new Response(
+        JSON.stringify({
+          publishedItemRevisionStatus: { state: "PUBLISHED" },
+          submittedItemRevisionStatus: submittedState
+            ? { state: submittedState }
+            : undefined,
+        }),
+        { status: 200 }
+      );
+    }
+    if (url.endsWith(":cancelSubmission")) {
+      return new Response("", { status: 200 });
+    }
+    return new Response("Not Found", { status: 404 });
+  };
+
+  const st = await fetchItemStatus({
+    publisherId: "pub_1",
+    itemId: "item_1",
+    accessToken: "tok_1",
+    fetchImpl: mockFetch,
+  });
+  assert.equal(st.submittedItemRevisionStatus.state, "PENDING_REVIEW");
+
+  const direct = await cancelSubmission({
+    publisherId: "pub_1",
+    itemId: "item_1",
+    accessToken: "tok_1",
+    fetchImpl: mockFetch,
+  });
+  assert.deepEqual(direct, {});
+
+  const cancelled = await cancelPendingSubmissionIfNeeded({
+    publisherId: "pub_1",
+    itemId: "item_1",
+    accessToken: "tok_1",
+    fetchImpl: mockFetch,
+  });
+  assert.equal(cancelled.cancelled, true);
+  assert.equal(cancelled.submittedState, "PENDING_REVIEW");
+
+  submittedState = "";
+  const skipped = await cancelPendingSubmissionIfNeeded({
+    publisherId: "pub_1",
+    itemId: "item_1",
+    accessToken: "tok_1",
+    fetchImpl: mockFetch,
+  });
+  assert.equal(skipped.cancelled, false);
+  assert.equal(skipped.submittedState, "NONE");
+
+  assert.equal(
+    calls[1].url,
+    "https://chromewebstore.googleapis.com/v2/publishers/pub_1/items/item_1:cancelSubmission"
+  );
+  assert.equal(calls[1].method, "POST");
 });
