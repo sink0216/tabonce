@@ -6,7 +6,7 @@
 
 export const SITE_CONFIG = {
   version: "1.2.0",
-  chromeStatus: "review", // "review" | "live"
+  chromeStatus: "live", // "review" | "live"
   chromeStoreUrl:
     "https://chromewebstore.google.com/detail/ccoicbklcblhpfihmaejbgjbddkacehh",
   edgeStatus: "review", // "review" | "live"
@@ -191,6 +191,10 @@ const COPY = {
     iTitle: "Install TabOnce for free",
     iSubReview:
       "Chrome Web Store and Edge Add-ons v1.2.0 are currently under official review. Links go live automatically once approved.",
+    iSubChromeLive:
+      "Now live on the Chrome Web Store for Chrome, Arc, Brave, and Chromium. Edge Add-ons v1.2.0 is currently under review.",
+    iSubEdgeLive:
+      "Now live on Microsoft Edge Add-ons. Chrome Web Store is currently under review.",
     iSubLive:
       "Available free on official browser stores, plus verified offline ZIP builds on GitHub Releases.",
     iChromeT: "Chrome Web Store",
@@ -397,6 +401,10 @@ const COPY = {
     iTitle: "免费安装 TabOnce",
     iSubReview:
       "Chrome 应用商店与 Edge 扩展商店 v1.2.0 正在官方审核中，过审后链接将自动生效。",
+    iSubChromeLive:
+      "已正式上线 Chrome 应用商店，支持 Chrome、Arc、Brave 等浏览器一键安装；Edge 扩展商店正在审核中。",
+    iSubEdgeLive:
+      "已正式上线 Microsoft Edge 扩展商店；Chrome 应用商店正在审核中。",
     iSubLive:
       "Chrome 与 Edge 官方商店免费一键安装，夸克 PC 可在 GitHub Releases 获取已校验离线包。",
     iChromeT: "Chrome 应用商店",
@@ -1341,7 +1349,10 @@ function syncInstallBand() {
     quarkBtn.href = SITE_CONFIG.quarkReleaseUrl;
   }
   if (sub) {
-    sub.textContent = chromeLive && edgeLive ? t("iSubLive") : t("iSubReview");
+    if (chromeLive && edgeLive) sub.textContent = t("iSubLive");
+    else if (chromeLive) sub.textContent = t("iSubChromeLive");
+    else if (edgeLive) sub.textContent = t("iSubEdgeLive");
+    else sub.textContent = t("iSubReview");
   }
 }
 
