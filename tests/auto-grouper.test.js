@@ -285,3 +285,55 @@ test("applyGroupingSuggestionsWithApi handles assign, create, transient drag ret
     { groupId: 300, title: "本地开发", color: "blue" },
   ]);
 });
+
+test("planAutoGrouping creates readable group names from subdomains and tab titles instead of raw domains", () => {
+  const rawTabs = [
+    {
+      id: 11,
+      windowId: 1,
+      groupId: -1,
+      status: "complete",
+      title: "如何写好 PRD - 知乎",
+      url: "https://zhuanlan.zhihu.com/p/1001",
+      lastAccessed: now - 5_000,
+    },
+    {
+      id: 12,
+      windowId: 1,
+      groupId: -1,
+      status: "complete",
+      title: "有哪些好用的工具？ - 知乎",
+      url: "https://www.zhihu.com/question/2002",
+      lastAccessed: now - 4_000,
+    },
+    {
+      id: 13,
+      windowId: 1,
+      groupId: -1,
+      status: "complete",
+      title: "核心指标 - 北斗数据",
+      url: "https://beidou.meitu-int.com/d/1",
+      lastAccessed: now - 3_000,
+    },
+    {
+      id: 14,
+      windowId: 1,
+      groupId: -1,
+      status: "complete",
+      title: "看板详情",
+      url: "https://beidou.meitu-int.com/d/2",
+      lastAccessed: now - 2_000,
+    },
+  ];
+
+  const plan = planAutoGrouping({
+    rawTabs,
+    tabGroups: [],
+    locale: "zh",
+    targetWindowId: 1,
+    now,
+  });
+
+  const titles = plan.suggestions.map((s) => s.suggestedTitle).sort();
+  assert.deepEqual(titles, ["北斗数据", "知乎"]);
+});

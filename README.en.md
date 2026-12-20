@@ -10,7 +10,7 @@ Prevent duplicate document tabs at the source and organize open tabs with an on-
 
 <p>
   <a href="https://github.com/sink0216/tabonce/releases/latest">
-    <img src="https://img.shields.io/badge/version-v1.2.0-0A84FF?style=flat-square" alt="Version v1.2.0" />
+    <img src="https://img.shields.io/badge/version-v1.3.0-0A84FF?style=flat-square" alt="Version v1.3.0" />
   </a>
   <img src="https://img.shields.io/badge/Manifest-V3-2563EB?style=flat-square" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Edge%20%7C%20Firefox%20140%2B%20%7C%20Quark%20PC-0F172A?style=flat-square" alt="Supported Browsers" />

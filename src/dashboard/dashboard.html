@@ -27,7 +27,6 @@
           <div class="brand-copy">
             <div class="brand-row">
               <h1 class="brand-title" data-i18n="dashHeading">TabOnce · 标签页总览</h1>
-              <kbd class="kbd-pill" title="Alt+Shift+O">⌥⇧O</kbd>
               <span class="demo-badge" id="demoModeBadge" data-i18n="dashDemoBadge" hidden>本地演示数据</span>
             </div>
             <p class="brand-sub" id="brandSubText" data-i18n="dashSubLoading">正在读取浏览器标签页…</p>
@@ -36,73 +35,75 @@
 
         <div class="topbar-right">
           <div class="topbar-stats" aria-label="Tab Overview">
-            <button
-              class="topbar-attention-btn"
-              id="statAttentionBtn"
-              type="button"
-              hidden
-            >
-              <span class="topbar-attention-dot" aria-hidden="true"></span>
-              <span id="statAttentionText">0 个待清理</span>
-            </button>
-
             <div class="topbar-metric" id="statBlockedMetric">
               <strong class="topbar-metric-val" id="statTodayBlocked">0</strong>
               <span class="topbar-metric-label" data-i18n="dashStatBlockedToday">今日防重复</span>
             </div>
           </div>
 
-        <div class="topbar-controls">
-          <label class="control-select-wrap" data-i18n-title="dashThresholdTitle" title="超过该时长未访问将标记为僵尸页面">
-            <span class="control-label" data-i18n="dashThresholdLabel">僵尸阈值</span>
-            <select class="mac-select" id="zombieThresholdSelect">
-              <option value="12" data-i18n="dashThreshold12h">12 小时</option>
-              <option value="24" data-i18n="dashThreshold24h" selected>24 小时</option>
-              <option value="72" data-i18n="dashThreshold3d">3 天</option>
-              <option value="168" data-i18n="dashThreshold7d">7 天</option>
-            </select>
-          </label>
+          <div class="settings-menu-wrap" id="settingsMenuWrap">
+            <button
+              class="mac-btn mac-icon-btn settings-trigger"
+              id="settingsMenuBtn"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              data-i18n-aria-label="dashMenuTitle"
+              data-tooltip="偏好设置"
+              aria-label="偏好设置"
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="3.5" cy="8" r="1.25" fill="currentColor" />
+                <circle cx="8" cy="8" r="1.25" fill="currentColor" />
+                <circle cx="12.5" cy="8" r="1.25" fill="currentColor" />
+              </svg>
+            </button>
 
-          <label class="control-select-wrap">
-            <span class="control-label" data-i18n="langLabel">语言</span>
-            <select class="mac-select" id="languageSelect">
-              <option value="auto" data-i18n="langAuto">跟随系统</option>
-              <option value="zh" data-i18n="langZh">中文</option>
-              <option value="en" data-i18n="langEn">English</option>
-            </select>
-          </label>
+            <div class="settings-popover glass-card" id="settingsPopover" role="menu" hidden>
+              <div class="popover-row">
+                <span class="popover-label" data-i18n="dashThresholdLabel">僵尸阈值</span>
+                <select class="mac-select" id="zombieThresholdSelect">
+                  <option value="12" data-i18n="dashThreshold12h">12 小时</option>
+                  <option value="24" data-i18n="dashThreshold24h" selected>24 小时</option>
+                  <option value="72" data-i18n="dashThreshold3d">3 天</option>
+                  <option value="168" data-i18n="dashThreshold7d">7 天</option>
+                </select>
+              </div>
 
-          <a
-            class="mac-btn mac-icon-btn"
-            id="openGuideLink"
-            href="../welcome/welcome.html"
-            target="_blank"
-            rel="noopener"
-            data-i18n-aria-label="dashGuideBtn"
-            data-tooltip="使用指南"
-            aria-label="使用指南"
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.35" />
-              <path
-                d="M6.2 6.2C6.45 5.35 7.15 4.85 8.05 4.85C9.1 4.85 9.85 5.48 9.85 6.38C9.85 7.15 9.3 7.56 8.65 7.98C8.18 8.28 7.95 8.58 7.95 9.2"
-                stroke="currentColor"
-                stroke-width="1.35"
-                stroke-linecap="round"
-              />
-              <circle cx="8" cy="11.35" r="0.75" fill="currentColor" />
-            </svg>
-          </a>
+              <div class="popover-row">
+                <span class="popover-label" data-i18n="langLabel">语言</span>
+                <select class="mac-select" id="languageSelect">
+                  <option value="auto" data-i18n="langAuto">跟随系统</option>
+                  <option value="zh" data-i18n="langZh">中文</option>
+                  <option value="en" data-i18n="langEn">English</option>
+                </select>
+              </div>
+
+              <div class="popover-hairline"></div>
+
+              <a
+                class="popover-link"
+                id="openGuideLink"
+                href="../welcome/welcome.html"
+                target="_blank"
+                rel="noopener"
+              >
+                <span data-i18n="dashGuideBtn">使用指南</span>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M5 11L11 5M6.5 5H11V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
       </header>
 
-      <!-- 2. 智能提醒横幅区（按需显示） -->
+      <!-- 2. 统一单行液态玻璃智能建议条（按需显示） -->
       <section class="alerts-stack" id="alertsStack" aria-label="智能清理建议">
         <article class="alert-banner alert-amber glass-card" id="tabGroupsNoticeBanner" hidden>
           <div class="alert-content">
             <div class="alert-icon is-amber" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
                 <path d="M8 2.4L14 13H2L8 2.4Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
                 <path d="M8 6.4V9.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
                 <circle cx="8" cy="11.2" r="0.7" fill="currentColor" />
@@ -122,88 +123,125 @@
           </div>
         </article>
 
-        <article class="alert-banner alert-amber glass-card" id="zombieBanner" hidden>
-          <div class="alert-content">
-            <div class="alert-icon is-amber" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4" />
-                <path d="M8 4.8V8.2L10.2 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-              </svg>
-            </div>
-            <div class="alert-text">
-              <strong class="alert-title" id="zombieBannerTitle">
-                发现长时间未访问的僵尸页面
-              </strong>
-              <p class="alert-desc" id="zombieBannerDesc"></p>
-            </div>
-          </div>
-          <div class="alert-actions">
-            <button class="mac-btn" id="viewZombiesBtn" type="button" data-i18n="dashZombieViewBtn">
-              查看僵尸页
-            </button>
-            <button class="mac-btn" id="saveAllZombiesBtn" type="button" data-i18n="dashZombieSaveAllBtn">
-              全部转稍后阅读
-            </button>
-            <button class="mac-btn mac-btn-amber" id="cleanLowZombiesBtn" type="button" data-i18n="dashZombieCleanLowBtn">
-              清理低频僵尸
-            </button>
-          </div>
-        </article>
-
-        <article class="alert-banner alert-blue glass-card" id="duplicateBanner" hidden>
-          <div class="alert-content">
-            <div class="alert-icon is-blue" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="2.5" y="4.5" width="8.5" height="8.5" rx="2" stroke="currentColor" stroke-width="1.35" />
-                <path d="M5.5 4.5V3.5C5.5 2.67 6.17 2 7 2H12.5C13.33 2 14 2.67 14 3.5V9C14 9.83 13.33 10.5 12.5 10.5H11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-              </svg>
-            </div>
-            <div class="alert-text">
-              <strong class="alert-title" id="duplicateBannerTitle">
-                检测到存量重复标签页
-              </strong>
-              <p class="alert-desc" id="duplicateBannerDesc"></p>
-            </div>
-          </div>
-          <div class="alert-actions">
-            <button class="mac-btn" id="viewDuplicatesBtn" type="button" data-i18n="dashDupeViewBtn">
-              查看重复页
-            </button>
-            <button class="mac-btn mac-btn-blue" id="mergeDuplicatesBtn" type="button" data-i18n="dashDupeMergeBtn">
-              一键合并重复页
-            </button>
-          </div>
-        </article>
-
-        <article class="alert-banner alert-indigo glass-card" id="groupSuggestBanner" hidden>
-          <div class="alert-suggest-main">
-            <div class="alert-suggest-head">
-              <div class="alert-content">
-                <div class="alert-icon is-indigo" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <rect x="2" y="2.5" width="5" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.35" />
-                    <rect x="9" y="2.5" width="5" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.35" />
-                    <rect x="2" y="9" width="12" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+        <div class="insights-dock glass-card" id="insightsDock" hidden>
+          <div class="insights-list">
+            <!-- 闲置/僵尸建议行 -->
+            <div class="insight-row" id="zombieBanner" hidden>
+              <button
+                class="insight-summary-btn"
+                id="viewZombiesBtn"
+                type="button"
+                data-tooltip="点击筛选闲置页"
+              >
+                <span class="insight-row-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" />
+                    <path d="M8 4.8V8.1L10.2 9.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
                   </svg>
-                </div>
-                <div class="alert-text">
-                  <strong class="alert-title" id="groupSuggestTitle">
-                    智能分组建议
-                  </strong>
-                  <p class="alert-desc" id="groupSuggestDesc">
-                    参考浏览器现有分组的域名、文档平台与标题主题，纯本地生成归队与建组建议。
-                  </p>
-                </div>
-              </div>
-              <div class="alert-actions">
-                <button class="mac-btn mac-btn-indigo" id="applyAllSuggestBtn" type="button" data-i18n="dashSuggestApplyAll">
-                  一键全部应用
+                </span>
+                <span class="insight-copy">
+                  <strong class="insight-title" id="zombieBannerTitle">0 个闲置页</strong>
+                  <span class="insight-sep" aria-hidden="true">·</span>
+                  <span class="insight-desc" id="zombieBannerDesc"></span>
+                </span>
+              </button>
+              <span class="insight-row-actions">
+                <button
+                  class="insight-icon-btn"
+                  id="saveAllZombiesBtn"
+                  type="button"
+                  data-i18n-aria-label="dashZombieSaveAllBtn"
+                  data-tooltip="全部转稍后阅读"
+                  aria-label="全部转稍后阅读"
+                >
+                  <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4.2 2.6C4.2 2.27 4.47 2 4.8 2H11.2C11.53 2 11.8 2.27 11.8 2.6V13.7L8 11.15L4.2 13.7V2.6Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                  </svg>
                 </button>
-              </div>
+                <button
+                  class="mac-btn insight-action-btn"
+                  id="cleanLowZombiesBtn"
+                  type="button"
+                  data-i18n="dashZombieCleanLowBtn"
+                >
+                  清理
+                </button>
+              </span>
             </div>
-            <div class="suggest-list" id="groupSuggestList"></div>
+
+            <!-- 存量重复建议行 -->
+            <div class="insight-row" id="duplicateBanner" hidden>
+              <button
+                class="insight-summary-btn"
+                id="viewDuplicatesBtn"
+                type="button"
+                data-tooltip="点击筛选重复页"
+              >
+                <span class="insight-row-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <rect x="2.5" y="4.5" width="8.5" height="8.5" rx="2" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M5.5 4.5V3.5C5.5 2.67 6.17 2 7 2H12.5C13.33 2 14 2.67 14 3.5V9C14 9.83 13.33 10.5 12.5 10.5H11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="insight-copy">
+                  <strong class="insight-title" id="duplicateBannerTitle">0 组重复页</strong>
+                  <span class="insight-sep" aria-hidden="true">·</span>
+                  <span class="insight-desc" id="duplicateBannerDesc"></span>
+                </span>
+              </button>
+              <span class="insight-row-actions">
+                <button
+                  class="mac-btn insight-action-btn"
+                  id="mergeDuplicatesBtn"
+                  type="button"
+                  data-i18n="dashDupeMergeBtn"
+                >
+                  合并重复页
+                </button>
+              </span>
+            </div>
+
+            <!-- 智能分组建议行 -->
+            <div class="insight-row is-expandable" id="groupSuggestBanner" hidden>
+              <div class="insight-row-main">
+                <button
+                  class="insight-summary-btn"
+                  id="toggleSuggestDetailsBtn"
+                  type="button"
+                  aria-expanded="false"
+                  data-tooltip="点击展开分组明细"
+                >
+                  <span class="insight-row-icon is-accent" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                      <rect x="2" y="2.5" width="5" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+                      <rect x="9" y="2.5" width="5" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+                      <rect x="2" y="9" width="12" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.35" />
+                    </svg>
+                  </span>
+                  <span class="insight-copy">
+                    <strong class="insight-title" id="groupSuggestTitle">0 个标签可自动分组</strong>
+                    <span class="insight-sep" aria-hidden="true">·</span>
+                    <span class="insight-desc" id="groupSuggestDesc"></span>
+                  </span>
+                  <svg class="insight-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <span class="insight-row-actions">
+                  <button
+                    class="mac-btn mac-btn-primary insight-action-btn"
+                    id="applyAllSuggestBtn"
+                    type="button"
+                    data-i18n="dashSuggestApplyAll"
+                  >
+                    一键分组
+                  </button>
+                </span>
+              </div>
+              <div class="suggest-list" id="groupSuggestList" hidden></div>
+            </div>
           </div>
-        </article>
+        </div>
       </section>
 
       <!-- 3. 搜索、视图筛选与排序栏 -->

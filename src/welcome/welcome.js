@@ -81,9 +81,36 @@ const PLATFORM_EN_META = {
 const CHANGELOG_BY_LOCALE = {
   zh: [
     {
+      version: "v1.3.0",
+      date: "2026-12-20",
+      tag: "最新",
+      items: [
+        {
+          title: "全新 macOS 26 叠页归一图标与极简液态玻璃视觉",
+          detail:
+            "重设计 TabOnce 品牌图标（多页收束为一），全端 UI 统一为「纯净中性液态玻璃 + 唯一品牌蓝」单主色体系；弹窗收紧为更精致的 296px 紧凑比例，总览入口按需展示待清理提示。",
+        },
+        {
+          title: "总览看板全面降噪与顶栏偏好菜单",
+          detail:
+            "将闲置、重复与智能分组三条提示收拢进同一张液态玻璃建议卡（支持一键应用与按需展开明细），列表行精简为单状态标识，并将僵尸阈值、语言与使用指南收进右上角 `···` 偏好菜单。",
+        },
+        {
+          title: "网站图标 4 级本地优先加载（兼容休眠与后台页）",
+          detail:
+            "接入 Chromium MV3 原生本地图标缓存（`/_favicon/`），结合同源存活标签共享、`no-referrer` 加载策略与站点根目录图标兜底，休眠标签与内网/鉴权页面也能稳定显示真实网站图标。",
+        },
+        {
+          title: "智能分组匹配与可读命名增强",
+          detail:
+            "优化多标签共同站名提取、标题主题聚类与分组归队匹配逻辑，分组建议更精准克制。",
+        },
+      ],
+    },
+    {
       version: "v1.2.0",
       date: "2026-12-19",
-      tag: "最新",
+      tag: "",
       items: [
         {
           title: "后台自动智能分组（Popup 与看板同步开关）",
@@ -176,9 +203,36 @@ const CHANGELOG_BY_LOCALE = {
   ],
   en: [
     {
+      version: "v1.3.0",
+      date: "2026-12-20",
+      tag: "Latest",
+      items: [
+        {
+          title: "New macOS 26 Stacked-to-One Icon & Single-Accent Liquid Glass UI",
+          detail:
+            "Redesigned the TabOnce app icon and refined the entire UI into a calm neutral Liquid Glass palette with a single sapphire-blue accent. Tightened the popup to a sleek 296px compact popover with on-demand status hints.",
+        },
+        {
+          title: "Quieter Dashboard Layout & Unified Preferences Menu",
+          detail:
+            "Consolidated inactive, duplicate, and smart grouping alerts into a single clean Liquid Glass insights card (with expandable grouping details), reduced row badge clutter to a single status cue, and moved threshold, language, and guide into a clean `···` topbar menu.",
+        },
+        {
+          title: "4-Tier Local-First Website Favicon Loading",
+          detail:
+            "Added Chromium MV3 native local favicon cache (`/_favicon/`), sibling same-origin icon sharing, `no-referrer` loading, and root `/favicon.ico` fallback so discarded, sleeping, and internal tabs reliably display real site icons.",
+        },
+        {
+          title: "Smarter Tab Grouping & Readable Group Naming",
+          detail:
+            "Improved multi-tab site-name consensus extraction, topic clustering, and group matching accuracy across work platforms.",
+        },
+      ],
+    },
+    {
       version: "v1.2.0",
       date: "2026-12-19",
-      tag: "Latest",
+      tag: "",
       items: [
         {
           title: "Automatic Smart Tab Grouping (Synced Toggle)",

@@ -1,18 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="backTab" x1="46.5" y1="8" x2="46.5" y2="85" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#5AB2FF"/>
-      <stop offset="100%" stop-color="#3A95FF"/>
+    <linearGradient id="toBg" x1="20" y1="6" x2="108" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#339BFF"/>
+      <stop offset="52%" stop-color="#0A7BFF"/>
+      <stop offset="100%" stop-color="#0052D4"/>
     </linearGradient>
-    <linearGradient id="frontTab" x1="81.5" y1="43" x2="81.5" y2="120" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0A84FF"/>
-      <stop offset="100%" stop-color="#0052CC"/>
+    <radialGradient id="toGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(42 22) rotate(50) scale(96)">
+      <stop offset="0%" stop-color="#8FD1FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#8FD1FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="toFront" x1="64" y1="48" x2="64" y2="103" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E7F2FF"/>
     </linearGradient>
-    <mask id="cutoutGap">
-      <rect width="128" height="128" fill="#FFFFFF"/>
-      <rect x="35" y="35" width="93" height="93" rx="26.5" fill="#000000"/>
-    </mask>
+    <filter id="toDrop" x="12" y="34" width="104" height="84" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#002A7A" flood-opacity="0.34"/>
+    </filter>
   </defs>
-  <rect x="8" y="8" width="77" height="77" rx="19.5" fill="url(#backTab)" mask="url(#cutoutGap)"/>
-  <rect x="43" y="43" width="77" height="77" rx="19.5" fill="url(#frontTab)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="0.75"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#toBg)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#toGlow)"/>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="27.25" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+  <rect x="33" y="27" width="62" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.34"/>
+  <rect x="27" y="38" width="74" height="24" rx="11" fill="#FFFFFF" fill-opacity="0.56"/>
+  <g filter="url(#toDrop)">
+    <rect x="22" y="49" width="84" height="54" rx="15" fill="url(#toFront)"/>
+    <rect x="36" y="63" width="23" height="6.5" rx="3.25" fill="#0071E3" fill-opacity="0.9"/>
+    <rect x="36" y="75" width="44" height="5" rx="2.5" fill="#0071E3" fill-opacity="0.24"/>
+    <rect x="36" y="85" width="30" height="5" rx="2.5" fill="#0071E3" fill-opacity="0.18"/>
+  </g>
 </svg>

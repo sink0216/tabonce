@@ -79,7 +79,9 @@ const els = {
   footerStat: document.getElementById("footerStat"),
   openWelcomeBtn: document.getElementById("openWelcomeBtn"),
   openDashboardBtn: document.getElementById("openDashboardBtn"),
+  overviewCount: document.getElementById("overviewCount"),
   overviewSavedBadge: document.getElementById("overviewSavedBadge"),
+  overviewSubRow: document.getElementById("overviewSubRow"),
   overviewDot: document.getElementById("overviewDot"),
   overviewSub: document.getElementById("overviewSub"),
   overviewQuickBtn: document.getElementById("overviewQuickBtn"),
@@ -247,6 +249,10 @@ function renderOverviewEntry(locale) {
   const dupExtras = summary.duplicateExtraCount || 0;
   const savedPending = summary.savedPendingCount || 0;
 
+  if (els.overviewCount) {
+    els.overviewCount.textContent = String(total);
+  }
+
   if (savedPending > 0) {
     els.overviewSavedBadge.hidden = false;
     els.overviewSavedBadge.textContent = t(
@@ -263,22 +269,23 @@ function renderOverviewEntry(locale) {
   delete els.overviewQuickBtn.dataset.hash;
 
   if (zombies > 0) {
+    if (els.overviewSubRow) els.overviewSubRow.hidden = false;
     els.overviewDot.hidden = false;
     els.overviewDot.classList.add("is-amber");
     els.overviewSub.textContent = t(
-      "popupOverviewSubZombies",
+      "popupOverviewMetaZombies",
       { total, zombies },
       locale
     );
     els.overviewQuickBtn.hidden = false;
-    els.overviewQuickBtn.classList.add("is-amber");
     els.overviewQuickBtn.textContent = t("popupQuickClean", {}, locale);
     els.overviewQuickBtn.dataset.hash = "#filter=zombie";
   } else if (dupExtras > 0) {
+    if (els.overviewSubRow) els.overviewSubRow.hidden = false;
     els.overviewDot.hidden = false;
     els.overviewDot.classList.add("is-blue");
     els.overviewSub.textContent = t(
-      "popupOverviewSubDupes",
+      "popupOverviewMetaDupes",
       { total, groups: dupGroups },
       locale
     );
@@ -286,14 +293,15 @@ function renderOverviewEntry(locale) {
     els.overviewQuickBtn.textContent = t("popupQuickMerge", {}, locale);
     els.overviewQuickBtn.dataset.hash = "#filter=duplicate";
   } else {
+    if (els.overviewSubRow) els.overviewSubRow.hidden = true;
     els.overviewDot.hidden = true;
     els.overviewQuickBtn.hidden = true;
-    els.overviewSub.textContent = t("popupOverviewSubNormal", { total }, locale);
+    els.overviewSub.textContent = "";
   }
 
   els.openDashboardBtn.classList.toggle(
     "has-quick-btn",
-    !els.overviewQuickBtn.hidden
+    Boolean(els.overviewQuickBtn.dataset.hash)
   );
 }
 

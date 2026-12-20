@@ -8,15 +8,15 @@
   </head>
   <body>
     <main class="popup-shell" id="popupShell" data-enabled="true">
-      <!-- 1. 去盒化顶部状态与总开关 -->
+      <!-- 1. 极简去盒化顶部品牌与总开关 -->
       <header class="zone header">
         <div class="brand-group">
           <img
             class="brand-icon"
             src="../../assets/icon48.png"
             alt="TabOnce 图标"
-            width="30"
-            height="30"
+            width="28"
+            height="28"
           />
           <div class="brand-meta">
             <div class="brand-title-row">
@@ -34,7 +34,7 @@
         </label>
       </header>
 
-      <!-- 2. 主入口高光玻璃卡片：标签页总览 -->
+      <!-- 2. 紧凑液态玻璃总览入口卡片 -->
       <section class="zone overview-zone">
         <div
           class="overview-card"
@@ -47,6 +47,7 @@
           <div class="overview-main">
             <div class="overview-title-row">
               <span class="overview-title" data-i18n="popupOverviewTitle">标签页总览</span>
+              <span class="overview-count" id="overviewCount">0</span>
               <button
                 class="saved-badge-pill"
                 id="overviewSavedBadge"
@@ -57,15 +58,13 @@
               >
                 待读 0
               </button>
-              <kbd class="kbd-pill">⌥⇧O</kbd>
             </div>
-            <div class="overview-sub-row">
+            <div class="overview-sub-row" id="overviewSubRow" hidden>
               <span class="insight-dot" id="overviewDot" hidden></span>
-              <span class="overview-sub" id="overviewSub">
-                当前已打开 0 个标签页
-              </span>
+              <span class="overview-sub" id="overviewSub"></span>
             </div>
           </div>
+
           <div class="overview-right">
             <button
               class="overview-pill"
@@ -73,7 +72,7 @@
               type="button"
               hidden
             >
-              查看
+              去清理
             </button>
             <svg
               class="overview-arrow"
@@ -95,152 +94,156 @@
         </div>
       </section>
 
-      <!-- 3. 当前网站快捷控制 + 刚切回的快捷双开（按需显示） -->
-      <section class="zone site-zone glass-panel" id="siteSection">
-        <div class="site-row" id="siteRow">
-          <div class="site-left">
-            <svg
-              class="site-globe"
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                cx="8"
-                cy="8"
-                r="6.25"
-                stroke="currentColor"
-                stroke-width="1.2"
-              />
-              <ellipse
-                cx="8"
-                cy="8"
-                rx="2.9"
-                ry="6.25"
-                stroke="currentColor"
-                stroke-width="1.1"
-              />
-              <path
-                d="M2.2 6H13.8M2.2 10H13.8"
-                stroke="currentColor"
-                stroke-width="1.1"
-                stroke-linecap="round"
-              />
-            </svg>
-            <div class="site-info">
-              <span class="site-host" id="currentHost">docs.google.com</span>
-              <span class="site-desc" id="siteDesc">已启用防重复</span>
-            </div>
-          </div>
-          <button class="mac-btn" id="whitelistToggleBtn" type="button">
-            对此网站停用
-          </button>
-        </div>
-
-        <div class="undo-strip" id="undoBar" hidden>
-          <span class="undo-copy" id="undoText">刚刚切回重复标签页</span>
-          <button class="mac-btn mac-btn-blue" id="undoBtn" type="button" data-i18n="popupUndoBtn">
-            仍要双开
-          </button>
-        </div>
-
-        <div class="undo-strip is-amber" id="zombieUndoBar" hidden>
-          <button
-            class="undo-copy-btn"
-            id="zombieUndoLinkBtn"
-            type="button"
-            data-i18n-title="popupZombieUndoLinkTitle"
-            title="在总览看板查看最近清理的僵尸页"
-          >
-            <span class="undo-copy" id="zombieUndoText">刚刚清理了 0 个僵尸页</span>
-          </button>
-          <button
-            class="mac-btn mac-btn-amber"
-            id="zombieUndoBtn"
-            type="button"
-            data-i18n="popupZombieUndoBtn"
-          >
-            撤销恢复
-          </button>
-        </div>
-      </section>
-
-      <!-- 4. 一体化偏好玻璃卡片：自动分组 + 生效范围 + 白名单 -->
-      <section class="zone rules-zone glass-panel">
-        <div class="settings-row auto-group-row">
-          <div class="auto-group-info">
-            <span class="auto-group-title" id="autoGroupTitle" data-i18n="popupAutoGroupTitle">
-              自动智能分组
-            </span>
-            <span class="auto-group-desc" id="autoGroupDesc">
-              自动归入现有分组或为同类标签建组
-            </span>
-          </div>
-          <label
-            class="mac-switch mac-switch-sm"
-            data-i18n-title="popupAutoGroupToggleTitle"
-            title="开启或关闭自动智能分组"
-          >
-            <input type="checkbox" id="autoGroupToggle" checked />
-            <span class="mac-switch-track">
-              <span class="mac-switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-
-        <div class="panel-hairline"></div>
-
-        <div class="menu-list">
-          <div class="menu-item">
-            <button
-              class="disclosure-trigger"
-              id="whitelistTrigger"
-              type="button"
-              aria-expanded="false"
-            >
-              <span class="menu-title" data-i18n="popupWhitelistTitle">白名单</span>
-              <span class="disclosure-right">
-                <span class="disclosure-summary" id="whitelistCount">0</span>
+      <!-- 3. 一体化纯净液态玻璃控制面板（当前网站 + 自动分组 + 白名单） -->
+      <section class="zone control-sheet glass-panel">
+        <div class="site-zone" id="siteSection">
+          <div class="site-row" id="siteRow">
+            <div class="site-left">
+              <span class="site-badge" id="siteBadge" aria-hidden="true">
                 <svg
-                  class="chevron"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
+                  class="site-globe"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
                   fill="none"
-                  aria-hidden="true"
                 >
-                  <path
-                    d="M3 4.5L6 7.5L9 4.5"
+                  <circle
+                    cx="8"
+                    cy="8"
+                    r="6"
                     stroke="currentColor"
-                    stroke-width="1.5"
+                    stroke-width="1.3"
+                  />
+                  <ellipse
+                    cx="8"
+                    cy="8"
+                    rx="2.75"
+                    ry="6"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                  />
+                  <path
+                    d="M2.4 6H13.6M2.4 10H13.6"
+                    stroke="currentColor"
+                    stroke-width="1.2"
                     stroke-linecap="round"
-                    stroke-linejoin="round"
                   />
                 </svg>
               </span>
+              <div class="site-info">
+                <span class="site-host" id="currentHost">docs.google.com</span>
+                <span class="site-desc" id="siteDesc">已启用防重复</span>
+              </div>
+            </div>
+            <button class="mac-btn" id="whitelistToggleBtn" type="button">
+              对此网站停用
             </button>
+          </div>
 
-            <div class="disclosure-drawer" id="whitelistPanel" hidden>
-              <form class="whitelist-form" id="whitelistForm">
-                <input
-                  type="text"
-                  id="whitelistInput"
-                  data-i18n-placeholder="popupWhitelistPlaceholder"
-                  placeholder="输入域名，例如 figma.com"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-                <button class="mac-btn mac-btn-blue" type="submit" data-i18n="popupWhitelistAdd">添加</button>
-              </form>
-              <div class="whitelist-chips" id="whitelistChips"></div>
+          <div class="undo-strip" id="undoBar" hidden>
+            <span class="undo-copy" id="undoText">刚刚切回重复标签页</span>
+            <button class="mac-btn mac-btn-solid-sm" id="undoBtn" type="button" data-i18n="popupUndoBtn">
+              仍要双开
+            </button>
+          </div>
+
+          <div class="undo-strip is-amber" id="zombieUndoBar" hidden>
+            <button
+              class="undo-copy-btn"
+              id="zombieUndoLinkBtn"
+              type="button"
+              data-i18n-title="popupZombieUndoLinkTitle"
+              title="在总览看板查看最近清理的僵尸页"
+            >
+              <span class="undo-copy" id="zombieUndoText">刚刚清理了 0 个僵尸页</span>
+            </button>
+            <button
+              class="mac-btn mac-btn-amber"
+              id="zombieUndoBtn"
+              type="button"
+              data-i18n="popupZombieUndoBtn"
+            >
+              撤销恢复
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-hairline" id="siteDivider"></div>
+
+        <div class="rules-zone">
+          <div class="settings-row auto-group-row">
+            <div class="auto-group-info">
+              <span class="auto-group-title" id="autoGroupTitle" data-i18n="popupAutoGroupTitle">
+                自动智能分组
+              </span>
+              <span class="auto-group-desc" id="autoGroupDesc">
+                自动归入现有分组或为同类标签建组
+              </span>
+            </div>
+            <label
+              class="mac-switch mac-switch-sm"
+              data-i18n-title="popupAutoGroupToggleTitle"
+              title="开启或关闭自动智能分组"
+            >
+              <input type="checkbox" id="autoGroupToggle" checked />
+              <span class="mac-switch-track">
+                <span class="mac-switch-thumb"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="panel-hairline"></div>
+
+          <div class="menu-list">
+            <div class="menu-item">
+              <button
+                class="disclosure-trigger"
+                id="whitelistTrigger"
+                type="button"
+                aria-expanded="false"
+              >
+                <span class="menu-title" data-i18n="popupWhitelistTitle">白名单</span>
+                <span class="disclosure-right">
+                  <span class="disclosure-summary" id="whitelistCount">0</span>
+                  <svg
+                    class="chevron"
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 4.5L6 7.5L9 4.5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
+
+              <div class="disclosure-drawer" id="whitelistPanel" hidden>
+                <form class="whitelist-form" id="whitelistForm">
+                  <input
+                    type="text"
+                    id="whitelistInput"
+                    data-i18n-placeholder="popupWhitelistPlaceholder"
+                    placeholder="输入域名，例如 figma.com"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button class="mac-btn mac-btn-solid-sm" type="submit" data-i18n="popupWhitelistAdd">添加</button>
+                </form>
+                <div class="whitelist-chips" id="whitelistChips"></div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 5. 极简无框底栏 -->
+      <!-- 4. 极简无框底栏 -->
       <footer class="footer">
         <span class="footer-stat" id="footerStat">今日避免了 0 次重复打开</span>
         <button class="footer-btn" id="openWelcomeBtn" type="button" data-i18n="popupGuideBtn">

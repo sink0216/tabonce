@@ -34,6 +34,7 @@ import {
 } from "../shared/tab-insights.js";
 import {
   ZOMBIE_RECOVERY_RETENTION_MS,
+  buildFaviconCandidates,
   buildTabRestoreSnapshot,
   getRecentCleanedBatch,
   isSafeFaviconUrl,
@@ -274,6 +275,7 @@ const els = {
   groupSuggestTitle: document.getElementById("groupSuggestTitle"),
   groupSuggestDesc: document.getElementById("groupSuggestDesc"),
   applyAllSuggestBtn: document.getElementById("applyAllSuggestBtn"),
+  toggleSuggestDetailsBtn: document.getElementById("toggleSuggestDetailsBtn"),
   groupSuggestList: document.getElementById("groupSuggestList"),
   searchInput: document.getElementById("searchInput"),
   groupBySelect: document.getElementById("groupBySelect"),
@@ -309,6 +311,10 @@ const els = {
   undoToastKbd: document.getElementById("undoToastKbd"),
   undoToastCloseBtn: document.getElementById("undoToastCloseBtn"),
   openGuideLink: document.getElementById("openGuideLink"),
+  settingsMenuWrap: document.getElementById("settingsMenuWrap"),
+  settingsMenuBtn: document.getElementById("settingsMenuBtn"),
+  settingsPopover: document.getElementById("settingsPopover"),
+  insightsDock: document.getElementById("insightsDock"),
   floatingTooltip: document.getElementById("floatingTooltip"),
 };
 
@@ -342,6 +348,8 @@ const state = {
   pendingRefreshAfterEdit: false,
   lastAppliedLocale: null,
   pendingRefreshAfterSelect: false,
+  suggestExpanded: false,
+  originFavicons: new Map(),
 };
 
 function computeGridColumnCount() {
@@ -493,6 +501,21 @@ async function refreshData() {
     now: Date.now(),
   });
 
+  // 收集当前存活标签页的有效站点图标，供同源休眠/丢弃标签共享兜底
+  const nextOriginFavicons = new Map();
+  for (const item of [...state.enrichedTabs, ...(state.savedTabs || [])]) {
+    if (!item || !isSafeFaviconUrl(item.favIconUrl) || !item.url) continue;
+    try {
+      const origin = new URL(item.url).origin;
+      if (origin && origin !== "null" && !nextOriginFavicons.has(origin)) {
+        nextOriginFavicons.set(origin, item.favIconUrl);
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }
+  state.originFavicons = nextOriginFavicons;
+
   const savedGroupBy = snap.settings.dashboardGroupBy || "auto";
   if (savedGroupBy === "browser_group" || savedGroupBy === "domain") {
     state.groupBy = savedGroupBy;
@@ -549,8 +572,11 @@ function renderHeader() {
 
   els.statTodayBlocked.textContent = String(blockedToday);
   els.statBlockedMetric?.classList.toggle("is-zero", blockedToday === 0);
-  if (els.openGuideLink) {
-    els.openGuideLink.setAttribute("data-tooltip", t("dashGuideBtn", {}, locale));
+  if (els.settingsMenuBtn) {
+    els.settingsMenuBtn.setAttribute("data-tooltip", t("dashMenuTitle", {}, locale));
+  }
+  if (els.saveAllZombiesBtn) {
+    els.saveAllZombiesBtn.setAttribute("data-tooltip", t("dashZombieSaveAllBtn", {}, locale));
   }
 
   const nextThreshold = String(state.settings.zombieThresholdHours || 24);
@@ -602,12 +628,20 @@ function renderBanners() {
       { count: summary.zombieCount },
       locale
     );
-    if (summary.highConfidenceZombieCount > 0) {
-      els.zombieBannerDesc.textContent = t(
-        "dashZombieDescMixed",
-        { high: summary.highConfidenceZombieCount },
-        locale
+    const zombieTip =
+      summary.highConfidenceZombieCount > 0
+        ? t("dashZombieDescMixed", { high: summary.highConfidenceZombieCount }, locale)
+        : t("dashZombieDescFreq", {}, locale);
+    if (els.zombieBannerDesc) {
+      els.zombieBannerDesc.textContent = zombieTip;
+    }
+    if (els.viewZombiesBtn) {
+      els.viewZombiesBtn.setAttribute(
+        "data-tooltip",
+        `${t("dashZombieViewBtn", {}, locale)} · ${zombieTip}`
       );
+    }
+    if (summary.highConfidenceZombieCount > 0) {
       els.cleanLowZombiesBtn.hidden = false;
       els.cleanLowZombiesBtn.textContent = t(
         "dashZombieCleanLowBtn",
@@ -615,7 +649,6 @@ function renderBanners() {
         locale
       );
     } else {
-      els.zombieBannerDesc.textContent = t("dashZombieDescFreq", {}, locale);
       els.cleanLowZombiesBtn.hidden = true;
     }
   } else {
@@ -632,7 +665,23 @@ function renderBanners() {
       },
       locale
     );
-    els.duplicateBannerDesc.textContent = t("dashDupeDesc", {}, locale);
+    const dupeTip = t(
+      "dashDupeDesc",
+      {
+        groups: summary.duplicateGroupCount,
+        extras: summary.duplicateExtraCount,
+      },
+      locale
+    );
+    if (els.duplicateBannerDesc) {
+      els.duplicateBannerDesc.textContent = dupeTip;
+    }
+    if (els.viewDuplicatesBtn) {
+      els.viewDuplicatesBtn.setAttribute(
+        "data-tooltip",
+        `${t("dashDupeViewBtn", {}, locale)} · ${dupeTip}`
+      );
+    }
   } else {
     els.duplicateBanner.hidden = true;
   }
@@ -661,11 +710,22 @@ function renderBanners() {
         t("dashSuggestCreatePart", { count: gs.createCount }, locale)
       );
     }
-    els.groupSuggestDesc.textContent = t(
-      "dashSuggestDesc",
-      { parts: parts.join(" · ") },
-      locale
-    );
+    const suggestTip = t("dashSuggestDesc", { parts: parts.join(" · ") }, locale);
+    if (els.groupSuggestDesc) {
+      els.groupSuggestDesc.textContent = suggestTip;
+    }
+
+    els.groupSuggestList.hidden = !state.suggestExpanded;
+    if (els.toggleSuggestDetailsBtn) {
+      els.toggleSuggestDetailsBtn.setAttribute(
+        "aria-expanded",
+        String(Boolean(state.suggestExpanded))
+      );
+      els.toggleSuggestDetailsBtn.setAttribute(
+        "data-tooltip",
+        `${t(state.suggestExpanded ? "dashSuggestCollapse" : "dashSuggestExpand", {}, locale)} · ${suggestTip}`
+      );
+    }
 
     els.groupSuggestList.innerHTML = "";
     for (const s of gs.suggestions) {
@@ -713,7 +773,7 @@ function renderBanners() {
 
       const applyBtn = document.createElement("button");
       applyBtn.type = "button";
-      applyBtn.className = "mac-btn mac-btn-indigo";
+      applyBtn.className = "mac-btn";
       applyBtn.textContent = t("dashSuggestApply", {}, locale);
       applyBtn.addEventListener("click", () => applyGroupingSuggestion(s));
 
@@ -722,6 +782,17 @@ function renderBanners() {
     }
   } else {
     els.groupSuggestBanner.hidden = true;
+    if (els.groupSuggestList) {
+      els.groupSuggestList.hidden = true;
+    }
+  }
+
+  if (els.insightsDock) {
+    const hasAnyInsight =
+      !els.zombieBanner.hidden ||
+      !els.duplicateBanner.hidden ||
+      !els.groupSuggestBanner.hidden;
+    els.insightsDock.hidden = !hasAnyInsight;
   }
 }
 
@@ -746,24 +817,86 @@ function renderToolbar() {
   }
 }
 
-function createFaviconElement({ favIconUrl, fallbackText }) {
+function getFaviconToneIndex(seed) {
+  const str = String(seed || "");
+  let hash = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return hash % 6;
+}
+
+function getOriginFaviconFallback(pageUrl) {
+  if (!pageUrl || !state.originFavicons?.size) return "";
+  try {
+    const origin = new URL(pageUrl).origin;
+    return state.originFavicons.get(origin) || "";
+  } catch {
+    return "";
+  }
+}
+
+function createFaviconElement({ favIconUrl, pageUrl = "", fallbackText }) {
   const wrap = document.createElement("span");
   wrap.className = "tab-favicon-wrap";
   const fallbackChar = getGroupInitial(fallbackText);
+  const toneClass = `fav-tone-${getFaviconToneIndex(fallbackText)}`;
 
-  if (isSafeFaviconUrl(favIconUrl)) {
-    const img = document.createElement("img");
-    img.className = "tab-favicon";
-    img.src = favIconUrl;
-    img.alt = "";
-    img.loading = "lazy";
-    img.addEventListener("error", () => {
-      wrap.textContent = fallbackChar;
-    });
-    wrap.appendChild(img);
-  } else {
+  const showMonogram = () => {
     wrap.textContent = fallbackChar;
+    wrap.classList.add("is-monogram", toneClass);
+  };
+
+  const canUseChromeFaviconApi =
+    hasExtensionEnv &&
+    browserInfo.id !== "firefox" &&
+    typeof chrome?.runtime?.getURL === "function";
+
+  const candidates = hasExtensionEnv
+    ? buildFaviconCandidates({
+        favIconUrl,
+        pageUrl,
+        originFaviconUrl: getOriginFaviconFallback(pageUrl),
+        runtimeGetUrl: canUseChromeFaviconApi
+          ? (p) => chrome.runtime.getURL(p)
+          : null,
+        size: 32,
+      })
+    : isSafeFaviconUrl(favIconUrl)
+      ? [favIconUrl]
+      : [];
+
+  if (candidates.length === 0) {
+    showMonogram();
+    return wrap;
   }
+
+  let idx = 0;
+  const img = document.createElement("img");
+  img.className = "tab-favicon";
+  img.alt = "";
+  img.loading = "lazy";
+  img.referrerPolicy = "no-referrer";
+
+  const tryNext = () => {
+    idx += 1;
+    if (idx < candidates.length) {
+      img.src = candidates[idx];
+    } else {
+      img.remove();
+      showMonogram();
+    }
+  };
+
+  img.addEventListener("error", tryNext);
+  img.addEventListener("load", () => {
+    if (img.naturalWidth === 0 || img.naturalHeight === 0) {
+      tryNext();
+    }
+  });
+
+  img.src = candidates[0];
+  wrap.appendChild(img);
   return wrap;
 }
 
@@ -976,7 +1109,7 @@ function renderTabRow(tab) {
 
   const main = document.createElement("div");
   main.className = "tab-main";
-  main.title = tab.url;
+  main.title = tab.zombieReason ? `${tab.url}\n${tab.zombieReason}` : tab.url;
   if (canDrag) {
     const grip = document.createElement("span");
     grip.className = "tab-drag-grip";
@@ -987,6 +1120,7 @@ function renderTabRow(tab) {
   main.appendChild(
     createFaviconElement({
       favIconUrl: tab.favIconUrl,
+      pageUrl: tab.url,
       fallbackText: tab.displayHost || tab.cleanTitle,
     })
   );
@@ -1002,9 +1136,6 @@ function renderTabRow(tab) {
   titleEl.textContent = tab.cleanTitle;
   titleLine.appendChild(titleEl);
 
-  if (tab.isLocalhost && tab.port) {
-    titleLine.appendChild(createTagPill(`:${tab.port}`, "is-blue"));
-  }
   if (
     state.groupBy !== "browser_group" &&
     tab.tabGroupId != null &&
@@ -1017,32 +1148,41 @@ function renderTabRow(tab) {
     gPill.append(gDot, document.createTextNode(tab.tabGroupTitle));
     titleLine.appendChild(gPill);
   }
-  if (tab.pinned) {
-    titleLine.appendChild(createTagPill(t("dashTagPinned", {}, locale)));
-  }
-  if (tab.audible) {
-    titleLine.appendChild(
-      createTagPill(t("dashTagAudible", {}, locale), "is-green")
-    );
-  }
+
+  // Pick at most ONE clean minimalist semantic status (Shazam/Apple restraint)
+  let primaryStatus = null;
   if (tab.duplicateCount > 1) {
-    titleLine.appendChild(
-      createTagPill(
-        tab.isDuplicatePrimary
-          ? t("dashTagPrimaryDupe", { count: tab.duplicateCount }, locale)
-          : t("dashTagExtraDupe", {}, locale),
-        "is-blue"
-      )
-    );
-  }
-  if (tab.zombieLevel === "high") {
-    titleLine.appendChild(
-      createTagPill(t("dashTagZombieHigh", {}, locale), "is-amber")
-    );
+    primaryStatus = {
+      text: tab.isDuplicatePrimary
+        ? t("dashTagPrimaryDupe", { count: tab.duplicateCount }, locale)
+        : t("dashTagExtraDupe", {}, locale),
+      variant: "is-blue",
+    };
+  } else if (tab.zombieLevel === "high") {
+    primaryStatus = {
+      text: t("dashTagZombieHigh", {}, locale),
+      variant: "is-amber",
+    };
   } else if (tab.zombieLevel === "medium") {
-    titleLine.appendChild(
-      createTagPill(t("dashTagZombieMed", {}, locale), "is-amber")
-    );
+    primaryStatus = {
+      text: t("dashTagZombieMed", {}, locale),
+      variant: "is-muted",
+    };
+  } else if (tab.audible) {
+    primaryStatus = {
+      text: t("dashTagAudible", {}, locale),
+      variant: "is-green",
+    };
+  } else if (tab.pinned) {
+    primaryStatus = {
+      text: t("dashTagPinned", {}, locale),
+      variant: "is-muted",
+    };
+  } else if (tab.isLocalhost && tab.port) {
+    primaryStatus = {
+      text: `:${tab.port}`,
+      variant: "is-blue",
+    };
   }
 
   const metaLine = document.createElement("div");
@@ -1054,9 +1194,6 @@ function renderTabRow(tab) {
   if (state.model.summary.totalWindows > 1) {
     metaParts.push(t("dashMetaWindow", { index: tab.windowIndex }, locale));
   }
-  if (tab.zombieReason) {
-    metaParts.push(tab.zombieReason);
-  }
   metaLine.textContent = metaParts.join(" · ");
 
   info.append(titleLine, metaLine);
@@ -1064,6 +1201,13 @@ function renderTabRow(tab) {
 
   const actions = document.createElement("div");
   actions.className = "tab-actions";
+
+  if (primaryStatus) {
+    const statusEl = document.createElement("span");
+    statusEl.className = `tab-status ${primaryStatus.variant}`;
+    statusEl.textContent = primaryStatus.text;
+    actions.appendChild(statusEl);
+  }
 
   const quickSuggest =
     tab.tabGroupId === -1
@@ -1925,6 +2069,7 @@ function renderSavedItem(item) {
 
   const favicon = createFaviconElement({
     favIconUrl: item.favIconUrl,
+    pageUrl: item.url,
     fallbackText: item.platformLabel || item.hostname || item.title,
   });
 
@@ -3215,6 +3360,41 @@ function bindEvents() {
   });
 
   els.applyAllSuggestBtn.addEventListener("click", applyAllGroupingSuggestions);
+  els.toggleSuggestDetailsBtn?.addEventListener("click", () => {
+    state.suggestExpanded = !state.suggestExpanded;
+    renderBanners();
+  });
+
+  // Topbar preferences popover menu
+  function setSettingsMenuOpen(open) {
+    if (!els.settingsPopover || !els.settingsMenuBtn) return;
+    els.settingsPopover.hidden = !open;
+    els.settingsMenuBtn.setAttribute("aria-expanded", String(Boolean(open)));
+    els.settingsMenuBtn.classList.toggle("is-open", Boolean(open));
+  }
+
+  els.settingsMenuBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = els.settingsMenuBtn.getAttribute("aria-expanded") === "true";
+    setSettingsMenuOpen(!isOpen);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      els.settingsPopover &&
+      !els.settingsPopover.hidden &&
+      !els.settingsMenuWrap?.contains(e.target)
+    ) {
+      setSettingsMenuOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.settingsPopover && !els.settingsPopover.hidden) {
+      setSettingsMenuOpen(false);
+      els.settingsMenuBtn?.focus();
+    }
+  });
   els.openExtensionsBtn?.addEventListener("click", () => {
     if (hasExtensionEnv) {
       openExtensionsPage(chrome, browserInfo);

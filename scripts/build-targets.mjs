@@ -36,6 +36,9 @@ export function buildManifestForTarget(
   const manifest = deepClone(baseManifest);
 
   if (target === "firefox") {
+    if (Array.isArray(manifest.permissions)) {
+      manifest.permissions = manifest.permissions.filter((p) => p !== "favicon");
+    }
     const workerEntry =
       manifest.background?.service_worker || "src/background/service-worker.js";
     manifest.background = {

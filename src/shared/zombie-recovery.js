@@ -1,6 +1,10 @@
 import { analyzeUrl } from "./url-normalizer.js";
 import { safeGroupColor, updateNativeGroupMeta } from "./auto-grouper.js";
-import { CHROME_GROUP_COLORS, extractTopicTags } from "./tab-insights.js";
+import {
+  CHROME_GROUP_COLORS,
+  extractConsensusSiteName,
+  extractTopicTags,
+} from "./tab-insights.js";
 
 export const ZOMBIE_RECOVERY_RETENTION_MS = 60_000;
 export const ZOMBIE_RECOVERY_MAX_ITEMS = 50;
@@ -33,6 +37,64 @@ export function isSafeFaviconUrl(url) {
       url.startsWith("http://") ||
       url.startsWith("data:image/"))
   );
+}
+
+/**
+ * 构建 100% 本地优先的网站 Favicon 候选加载链（绝不请求第三方代理服务）：
+ * 1. 标签页自带的 favIconUrl（如已加载且合法）
+ * 2. Chromium MV3 原生本地缓存 /_favicon/?pageUrl=...&size=32（兼容休眠/丢弃/内网/鉴权页）
+ * 3. 同源其他存活标签页的 favIconUrl 共享兜底
+ * 4. 站点根目录 ${origin}/favicon.ico 兜底
+ */
+export function buildFaviconCandidates({
+  favIconUrl = "",
+  pageUrl = "",
+  originFaviconUrl = "",
+  runtimeGetUrl = null,
+  size = 32,
+} = {}) {
+  const candidates = [];
+  const pushUnique = (u) => {
+    if (typeof u === "string" && u && !candidates.includes(u)) {
+      candidates.push(u);
+    }
+  };
+
+  if (isSafeFaviconUrl(favIconUrl)) {
+    pushUnique(favIconUrl);
+  }
+
+  let parsedPage = null;
+  if (typeof pageUrl === "string" && /^https?:\/\//i.test(pageUrl)) {
+    try {
+      parsedPage = new URL(pageUrl);
+    } catch {
+      parsedPage = null;
+    }
+  }
+
+  if (parsedPage && typeof runtimeGetUrl === "function") {
+    try {
+      const base = runtimeGetUrl("/_favicon/");
+      if (typeof base === "string" && base) {
+        pushUnique(
+          `${base}?pageUrl=${encodeURIComponent(parsedPage.href)}&size=${Number(size) || 32}`
+        );
+      }
+    } catch {
+      // ignore if runtime.getURL is unavailable
+    }
+  }
+
+  if (isSafeFaviconUrl(originFaviconUrl)) {
+    pushUnique(originFaviconUrl);
+  }
+
+  if (parsedPage && parsedPage.origin && parsedPage.origin !== "null") {
+    pushUnique(`${parsedPage.origin}/favicon.ico`);
+  }
+
+  return candidates;
 }
 
 export function sanitizeGroupTitle(title) {
@@ -287,7 +349,15 @@ export function suggestNewGroupMeta(
     }
   }
 
-  // 2. 次优取平台/友好站点名或 localhost
+  // 2. 多标签优先提取页面标题中的共同站名/产品名
+  if (validTabs.length >= 2) {
+    const consensusTitle = extractConsensusSiteName(validTabs);
+    if (consensusTitle) {
+      return { title: consensusTitle.slice(0, 40), color };
+    }
+  }
+
+  // 3. 次优取平台/可读站点名或 localhost
   const primary = validTabs[0];
   if (primary) {
     if (primary.isLocalhost || primary.groupKey === "localhost") {

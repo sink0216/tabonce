@@ -5,7 +5,7 @@
  */
 
 export const SITE_CONFIG = {
-  version: "1.2.0",
+  version: "1.3.0",
   chromeStatus: "live", // "review" | "live"
   chromeStoreUrl:
     "https://chromewebstore.google.com/detail/ccoicbklcblhpfihmaejbgjbddkacehh",

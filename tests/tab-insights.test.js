@@ -4,8 +4,12 @@ import {
   buildDashboardModel,
   computeGroupingSuggestions,
   enrichTabs,
+  extractConsensusSiteName,
+  extractSiteNameFromTitle,
   formatRelativeTime,
   formatSmartTitle,
+  getFriendlyGroupInfo,
+  humanizeHostname,
   isHomepageTab,
   isRealWebTab,
 } from "../src/shared/tab-insights.js";
@@ -442,4 +446,256 @@ test("preserves existing tab.groupId >= 0 even when tabGroups metadata is empty"
   const gs = computeGroupingSuggestions(enriched, []);
   assert.equal(gs.suggestions.length, 0);
   assert.equal(gs.ungroupedCount, 0);
+});
+
+test("getFriendlyGroupInfo resolves readable site names, rolls up subdomains, and humanizes unknown hosts", () => {
+  // Known sites roll up subdomains to a single canonical groupKey and bilingual label
+  const zhihuCol = getFriendlyGroupInfo(
+    "https://zhuanlan.zhihu.com/p/12345",
+    null,
+    "zh",
+    "架构设计 - 知乎"
+  );
+  const zhihuMain = getFriendlyGroupInfo(
+    "https://www.zhihu.com/question/67890",
+    null,
+    "zh",
+    "如何学习 - 知乎"
+  );
+  assert.equal(zhihuCol.groupLabel, "知乎");
+  assert.equal(zhihuCol.groupKey, zhihuMain.groupKey);
+  assert.equal(
+    getFriendlyGroupInfo("https://zhuanlan.zhihu.com/p/12345", null, "en").groupLabel,
+    "Zhihu"
+  );
+
+  // Distinct services under a shared parent stay distinct while other subdomains roll up
+  assert.equal(
+    getFriendlyGroupInfo("https://bailian.console.aliyun.com/home", null, "zh").groupLabel,
+    "阿里云百炼"
+  );
+  assert.equal(
+    getFriendlyGroupInfo("https://ecs.console.aliyun.com/server/list", null, "zh").groupLabel,
+    "阿里云"
+  );
+  assert.equal(
+    getFriendlyGroupInfo("https://ecs.console.aliyun.com/server/list", null, "en").groupLabel,
+    "Alibaba Cloud"
+  );
+  assert.equal(
+    getFriendlyGroupInfo("https://chat.deepseek.com/a/chat/1", null, "zh").groupLabel,
+    "DeepSeek"
+  );
+  assert.equal(
+    getFriendlyGroupInfo("https://team.feishu.cn/drive/home", null, "zh").groupKey,
+    "platform:feishu"
+  );
+
+  // Title extraction for unlisted internal & SaaS websites
+  assert.equal(
+    extractSiteNameFromTitle("核心流量看板 - 北斗数据", "beidou.meitu-int.com"),
+    "北斗数据"
+  );
+  assert.equal(
+    extractSiteNameFromTitle("财报解读_东方财富", "stock.eastmoney.com"),
+    "东方财富"
+  );
+  assert.equal(
+    extractSiteNameFromTitle("TikHub - Pricing", "tikhub.io"),
+    "TikHub"
+  );
+  // Rejects generic or serial suffixes
+  assert.equal(
+    extractSiteNameFromTitle("How to Build Agents - Part 2", "blog.example.io"),
+    ""
+  );
+  assert.equal(
+    extractSiteNameFromTitle("Cluster List - Dashboard", "console.acme-pay.io"),
+    ""
+  );
+  assert.equal(
+    extractSiteNameFromTitle("get_user_info", "code.example.io"),
+    ""
+  );
+
+  // Humanized hostname fallback preserves brand casing from title and respects hosting suffixes / IPs
+  assert.equal(
+    humanizeHostname("docuhub.meitu-int.com", "DocuHub PRD"),
+    "DocuHub"
+  );
+  assert.equal(
+    humanizeHostname("console.acme-pay.io", "Orders"),
+    "Acme Pay"
+  );
+  assert.equal(
+    humanizeHostname("my-blog.vercel.app", "Hello World"),
+    "My Blog"
+  );
+  assert.equal(humanizeHostname("192.168.1.10", "Router Admin"), "192.168.1.10");
+
+  // Consensus extraction across homepage + detail page and common title prefixes
+  assert.equal(
+    extractConsensusSiteName([
+      { displayHost: "beidou.meitu-int.com", rawTitle: "北斗数据 - 一站式数据平台" },
+      { displayHost: "beidou.meitu-int.com", rawTitle: "漏斗分析 - 北斗数据" },
+    ]),
+    "北斗数据"
+  );
+  assert.equal(
+    extractConsensusSiteName([
+      { displayHost: "internal.acme.com", rawTitle: "星图平台 流量看板" },
+      { displayHost: "internal.acme.com", rawTitle: "星图平台 留存分析" },
+    ]),
+    "星图平台"
+  );
+});
+
+test("computeGroupingSuggestions uses readable site names for creating and matching groups without ASCII false positives", () => {
+  const now = 1_700_000_000_000;
+  const tabGroups = [
+    { id: 10, windowId: 1, title: "阿里云", color: "orange", collapsed: false },
+    { id: 20, windowId: 1, title: "AI", color: "purple", collapsed: false },
+  ];
+
+  const rawTabs = [
+    // Existing group 10 ("阿里云")
+    {
+      id: 1,
+      windowId: 1,
+      groupId: 10,
+      title: "文档中心",
+      url: "https://help.aliyun.com/zh/ecs/",
+      lastAccessed: now - 10_000,
+    },
+    // Ungrouped Alibaba Cloud console tab whose title doesn't mention 阿里云 -> should assign to group 10
+    {
+      id: 2,
+      windowId: 1,
+      groupId: -1,
+      title: "ECS 实例列表",
+      url: "https://ecs.console.aliyun.com/server/list",
+      lastAccessed: now - 9_000,
+    },
+    // Existing group 20 ("AI")
+    {
+      id: 3,
+      windowId: 1,
+      groupId: 20,
+      title: "Claude",
+      url: "https://claude.ai/chat/1",
+      lastAccessed: now - 8_000,
+    },
+    // Ungrouped AI Studio tab -> should match group 20 ("AI")
+    {
+      id: 4,
+      windowId: 1,
+      groupId: -1,
+      title: "Prompt Gallery",
+      url: "https://aistudio.google.com/prompts/123",
+      lastAccessed: now - 7_000,
+    },
+    // Ungrouped Gmail tab -> MUST NOT falsely match group "AI" ("gmail" contains "ai")
+    {
+      id: 5,
+      windowId: 1,
+      groupId: -1,
+      title: "Inbox",
+      url: "https://mail.google.com/mail/u/0/#inbox",
+      lastAccessed: now - 6_000,
+    },
+    // Two Bilibili tabs across different subdomains -> single new group named "哔哩哔哩"
+    {
+      id: 6,
+      windowId: 1,
+      groupId: -1,
+      title: "技术分享视频 - 哔哩哔哩",
+      url: "https://www.bilibili.com/video/BV123",
+      lastAccessed: now - 5_000,
+    },
+    {
+      id: 7,
+      windowId: 1,
+      groupId: -1,
+      title: "UP 主个人空间 - 哔哩哔哩",
+      url: "https://space.bilibili.com/99999",
+      lastAccessed: now - 4_000,
+    },
+    // Two internal tabs across sibling subdomains sharing consensus title brand "北斗数据"
+    {
+      id: 8,
+      windowId: 1,
+      groupId: -1,
+      title: "核心大盘 - 北斗数据",
+      url: "https://beidou.meitu-int.com/dashboard/1",
+      lastAccessed: now - 3_000,
+    },
+    {
+      id: 9,
+      windowId: 1,
+      groupId: -1,
+      title: "转化漏斗 - 北斗数据",
+      url: "https://beidou-bi.meitu-int.com/chart/2",
+      lastAccessed: now - 2_000,
+    },
+    // Different internal product on same corporate root -> must stay separate from 北斗数据
+    {
+      id: 10,
+      windowId: 1,
+      groupId: -1,
+      title: "埋点需求 - 大禹平台",
+      url: "https://dayu.meitu-int.com/req/1",
+      lastAccessed: now - 1_500,
+    },
+    // Two tabs on unlisted host with conflicting suffixes -> fall back to humanized hostname "Acme Pay"
+    {
+      id: 11,
+      windowId: 1,
+      groupId: -1,
+      title: "Orders - Q1 Report",
+      url: "https://console.acme-pay.io/orders",
+      lastAccessed: now - 1_200,
+    },
+    {
+      id: 12,
+      windowId: 1,
+      groupId: -1,
+      title: "Invoices - Billing Export",
+      url: "https://console.acme-pay.io/invoices",
+      lastAccessed: now - 1_000,
+    },
+  ];
+
+  const enriched = enrichTabs(rawTabs, { tabGroups, locale: "zh", now });
+  const gs = computeGroupingSuggestions(enriched, tabGroups, { locale: "zh" });
+
+  const assignAliyun = gs.suggestions.find(
+    (s) => s.type === "assign_to_existing" && s.targetGroupId === 10
+  );
+  assert.ok(assignAliyun);
+  assert.deepEqual(assignAliyun.tabIds, [2]);
+
+  const assignAi = gs.suggestions.find(
+    (s) => s.type === "assign_to_existing" && s.targetGroupId === 20
+  );
+  assert.ok(assignAi);
+  assert.deepEqual(assignAi.tabIds, [4]);
+  assert.equal(gs.suggestedGroupByTabId["5"], undefined);
+
+  const createBili = gs.suggestions.find(
+    (s) => s.type === "create_new_group" && s.suggestedTitle === "哔哩哔哩"
+  );
+  assert.ok(createBili);
+  assert.deepEqual(createBili.tabIds, [6, 7]);
+
+  const createBeidou = gs.suggestions.find(
+    (s) => s.type === "create_new_group" && s.suggestedTitle === "北斗数据"
+  );
+  assert.ok(createBeidou);
+  assert.deepEqual(createBeidou.tabIds, [8, 9]);
+
+  const createAcme = gs.suggestions.find(
+    (s) => s.type === "create_new_group" && s.suggestedTitle === "Acme Pay"
+  );
+  assert.ok(createAcme);
+  assert.deepEqual(createAcme.tabIds, [11, 12]);
 });

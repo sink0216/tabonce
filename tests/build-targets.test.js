@@ -42,6 +42,7 @@ test("buildManifestForTarget transforms Firefox MV3 manifest cleanly without mut
     chromeManifest.background.service_worker,
     "src/background/service-worker.js"
   );
+  assert.equal(chromeManifest.permissions.includes("favicon"), true);
   assert.equal(chromeManifest.browser_specific_settings, undefined);
 
   const edgeManifest = buildManifestForTarget(base, "edge");
@@ -55,6 +56,7 @@ test("buildManifestForTarget transforms Firefox MV3 manifest cleanly without mut
     firefoxUpdateUrl: "https://example.org/updates.json",
   });
   assert.equal(ffManifest.background.service_worker, undefined);
+  assert.equal(ffManifest.permissions.includes("favicon"), false);
   assert.deepEqual(ffManifest.background, {
     scripts: ["src/background/service-worker.js"],
     type: "module",

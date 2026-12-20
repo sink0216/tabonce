@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
-"""Render Chrome Web Store icon, 1280x800 screenshots, and 440x280 promo tiles (EN + zh-CN) for TabOnce."""
+"""Render Chrome Web Store icon, 1280x800 screenshots, and 440x280 promo tiles (EN + zh-CN) for TabOnce.
+
+Visual system: Shazam / Apple Editorial minimalist composition + restrained cool-tech color rhythm,
+100% faithful to TabOnce's real upgraded macOS 26 Liquid Glass UI:
+  01 · Porcelain White   (Editorial Notion/Feishu-style doc + real browser tab bar + pop-out icon + dark HUD Toast)
+  02 · Electric Blue     (Top-bleeding enlarged real TabOnce Dashboard Smart Grouping & Native Groups UI + bottom headline)
+  03 · Ice Mist Blue     (Real single-accent Liquid Glass Inactive Tabs & Save for Later showcase + undo pill)
+  04 · Midnight Obsidian (Real live upgraded TabOnce Popup iframe framed with luminous Liquid Glass rim)
+"""
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -29,97 +37,29 @@ BASE_CSS = """
     text-rendering: optimizeLegibility;
   }
 
-  /* Quiet brand lockup (no pill wrapper) */
   .brand-lockup {
     display: inline-flex;
     align-items: center;
     gap: 11px;
   }
   .brand-lockup img {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
     display: block;
-    filter: drop-shadow(0 6px 14px rgba(10, 132, 255, 0.35));
+    filter: drop-shadow(0 6px 14px rgba(0, 113, 227, 0.28));
   }
   .brand-lockup span {
-    font-size: 16.5px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
-  /* Deep Cobalt Studio Theme (Slides 1 & 4) */
-  .studio-dark {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    color: #ffffff;
-    background:
-      radial-gradient(circle at 76% 52%, rgba(56, 156, 255, 0.34) 0%, rgba(10, 78, 194, 0.14) 38%, transparent 66%),
-      radial-gradient(circle at 14% 12%, rgba(90, 178, 255, 0.14) 0%, transparent 45%),
-      linear-gradient(135deg, #061022 0%, #091c44 48%, #0b337d 100%);
-  }
-  .studio-dark::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 85%);
-    pointer-events: none;
-  }
-  .studio-dark .brand-lockup span {
-    color: rgba(255, 255, 255, 0.94);
-  }
-  .studio-dark .editorial-h1 {
+  .hero-h1 {
     margin: 0;
-    font-size: 48px;
     font-weight: 800;
-    line-height: 1.13;
-    letter-spacing: -0.03em;
-    color: #ffffff;
-  }
-  .studio-dark .editorial-h1 .accent {
-    color: #60b7ff;
-  }
-  .studio-dark .editorial-sub {
-    margin: 0;
-    font-size: 17.5px;
-    font-weight: 450;
-    line-height: 1.56;
-    color: rgba(226, 238, 255, 0.78);
-  }
-
-  /* Porcelain Light Studio Theme (Slides 2 & 3) */
-  .studio-light {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    color: #0f172a;
-    background:
-      radial-gradient(circle at 72% 48%, rgba(56, 156, 255, 0.15) 0%, rgba(10, 132, 255, 0.05) 42%, transparent 70%),
-      radial-gradient(circle at 14% 14%, rgba(90, 178, 255, 0.14) 0%, transparent 45%),
-      linear-gradient(145deg, #f7f9fd 0%, #ecf2fb 100%);
-  }
-  .studio-light .brand-lockup span {
-    color: #0f172a;
-  }
-  .studio-light .editorial-h1 {
-    margin: 0;
-    font-size: 44px;
-    font-weight: 800;
-    line-height: 1.13;
-    letter-spacing: -0.03em;
-    color: #0f172a;
-  }
-  .studio-light .editorial-h1 .accent {
-    color: #0066e5;
-  }
-  .studio-light .editorial-sub {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 450;
-    line-height: 1.56;
-    color: #526074;
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    text-align: center;
   }
 
   .tl {
@@ -137,829 +77,916 @@ COPY = {
     "en": {
         "html_lang": "en",
         "s1": {
-            "h1_size": "48px",
-            "h1_line1": "Same doc.",
-            "h1_line2": "Not five times.",
-            "sub": "Click a shared Google Doc, Notion, or Figma link again—TabOnce closes the duplicate and jumps right back.",
-            "note": "Need two side by side? Click <strong>Open Anyway</strong> anytime.",
-            "before_caption": "Before · Same link opened again and again",
-            "before_tabs": [
-                ("Q4 Roadmap", True),
-                ("Q4 Roadmap?usp", True),
-                ("Figma", False),
-                ("Q4 Roadmap#h2", True),
-                ("Q4 Roadmap (2)", True),
-            ],
-            "bridge": "Auto-detects duplicate links · 4 tabs → 1",
-            "after_tab_active": "Google Docs · Q4 Product Roadmap",
-            "after_tab_other": "Figma · Design Spec",
+            "h1_size": "56px",
+            "h1_line1": "Same document.",
+            "h1_line2": "Just one tab.",
+            "tab_active": "Q4 Product Roadmap · Docs",
+            "tab_other": "Design System · Figma",
+            "url": "docs.google.com/document/d/q4-product-roadmap",
             "toast_copy": "Switched back to existing tab",
             "toast_btn": "Open Anyway",
-            "doc_path": "Workspace / Product / Q4 Roadmap",
-            "doc_heading": "Q4 Product Launch &amp; Growth Plan",
+            "doc_crumb": "Product Workspace  /  Q4 Planning",
+            "doc_title": "Q4 Product Launch &amp; Growth Spec",
+            "doc_meta_author": "Alex Chen",
+            "doc_meta_time": "Edited 2m ago · 4 viewing",
+            "doc_sec1": "01 · Key Milestones",
+            "doc_p1": "Ship unified tab grouping sync and zero-latency duplicate switching across Chrome, Edge, and Firefox.",
+            "doc_check1": "Normalize tracking links across 14+ doc platforms",
+            "doc_check2": "Keep active scroll position when jumping back",
+            "doc_note_title": "Design Note",
+            "doc_note_body": "Never hijack the New Tab page; keep all URL matching 100% local in memory.",
         },
         "s2": {
-            "h1_size": "44px",
-            "h1_line1": "Too many tabs?",
-            "h1_line2": "Group in one click.",
-            "sub": "Press ⌥⇧O for your local dashboard—auto-group tabs, drag across native Tab Groups, and rename inline.",
-            "lines": [
-                "Auto Smart Grouping & drag-and-drop organize",
-                "Search across every window · ⌘Z instant undo",
-            ],
-            "titlebar": "TabOnce · Tab Dashboard",
-            "replacements": [
-                ["【商业化】全端免费权益收紧方案 - 飞书云文档", "Q4 Pricing & Free Tier Spec"],
-                ["【商业化】全端免费权益收紧方案", "Q4 Pricing & Free Tier Spec"],
-                ["Q4 产品方案评审 - 飞书云文档", "Q4 Product Roadmap"],
-                ["Q4 产品方案评审", "Q4 Product Roadmap"],
-                ["Web Audio API · MDN 参考手册", "Web Audio API · MDN Guide"],
-                ["某篇忘了关的长文分析 - 知乎", "Deep Dive on Web Performance"],
-                ["某篇忘了关的长文分析", "Deep Dive on Web Performance"],
-                ["Zawa 竞品数据分析", "Competitor UX Teardown"],
-                ["TabOnce 本地预览台", "TabOnce Local Preview"],
-                ["设计系统规范 2.0", "Design System Spec 2.0"],
-                ["ZAWA UI Kit", "Design System UI Kit"],
-                ["收件箱 - Gmail", "Inbox - Gmail"],
-                ["本地开发 (localhost)", "Local Dev (localhost)"],
-                ["本地开发", "Local Dev"],
-                ["Zawa", "Design"],
-                ["Ashwaka", "Workspace"],
-                ["文档", "Docs"],
-            ],
+            "h1_size": "54px",
+            "h1_line1": "Organize tabs",
+            "h1_line2": "into native groups",
+            "suggest_title": "5 tabs ready to group",
+            "suggest_desc": "2 into existing · 1 new group",
+            "suggest_cta": "Group All",
+            "g1_name": "Docs",
+            "g1_count": "2",
+            "g1_meta": "Window 1",
+            "g1_r1_ic": "D",
+            "g1_r1_t": "Q4 Product Roadmap",
+            "g1_r1_s": "1m ago · 15 visits",
+            "g1_r2_ic": "N",
+            "g1_r2_t": "Design System Spec 2.0",
+            "g1_r2_s": "Yesterday · 9 visits",
+            "g1_r2_st": "Primary ×2",
+            "g2_name": "Design Review",
+            "g2_count": "2",
+            "g2_meta": "Window 1",
+            "g2_r1_ic": "F",
+            "g2_r1_t": "Design System UI Kit",
+            "g2_r1_s": "40m ago · 9 visits",
+            "g2_r2_ic": "L",
+            "g2_r2_t": "TabOnce Local Preview",
+            "g2_r2_s": "15m ago · 11 visits",
+            "g2_r2_st": ":5173",
+            "g3_name": "Workspace",
+            "g3_count": "2",
+            "g3_meta": "Window 2",
+            "g3_r1_ic": "G",
+            "g3_r1_t": "Inbox · Gmail",
+            "g3_r1_s": "50m ago · 6 visits",
         },
         "s3": {
-            "h1_size": "44px",
-            "h1_line1": "Open for days,",
-            "h1_line2": "afraid to close?",
-            "sub": "TabOnce combines recency and visit frequency to separate forgotten tabs from everyday essentials—and parks good reads for later.",
-            "foot": "Custom 12h / 24h / 3d / 7d thresholds<br />Restore closed tabs to original groups within 60s",
-            "card_title": "Inactive Tabs",
-            "card_meta": "Idle over 24 hours",
-            "row1_name": "vercel/next.js · Issue #12345",
-            "row1_desc": "Idle 4 days · Visited once · Safe to close",
-            "row1_btn": "Close Tab",
-            "row2_name": "Design System 2.0 · Notion",
-            "row2_desc": "Idle 29 hours · Visited 9 times this week",
-            "row2_status": "✓ Frequently used · Protected",
-            "row3_name": "Web Audio API · Deep Dive Guide",
-            "row3_desc": "Worth reading, just not right now",
+            "h1_size": "54px",
+            "h1_line1": "Close idle tabs.",
+            "h1_line2": "Keep what matters.",
+            "card_head": "Inactive Tabs",
+            "card_meta": "Idle over 24h",
+            "row1_ic": "V",
+            "row1_title": "vercel/next.js · Issue #12345",
+            "row1_sub": "Idle 4 days · Visited once",
+            "row1_btn": "Close",
+            "row2_ic": "N",
+            "row2_title": "Design System 2.0 · Notion",
+            "row2_sub": "Idle 29 hours · Visited 9 times this week",
+            "row2_status": "Protected",
+            "row3_ic": "M",
+            "row3_title": "Web Audio API · MDN Deep Dive",
+            "row3_sub": "Great read · Park without losing it",
             "row3_btn": "Save for Later",
-            "undo_text": "Closed 3 low-visit inactive tabs",
-            "undo_link": "Undo (60s)",
+            "undo_copy": "Closed 3 low-visit inactive tabs",
+            "undo_btn": "Undo",
+            "undo_kbd": "⌘Z",
         },
         "s4": {
-            "h1_size": "44px",
+            "h1_size": "54px",
             "h1_line1": "Keeps your New Tab.",
-            "h1_line2": "Never leaves your browser.",
-            "sub": "Works out of the box with Google Docs, Notion, Figma, GitHub, and 14+ work tools—calm, quiet, and there only when you need it.",
-            "trust": [
-                ("100%", "Local processing<br />Zero page reading"),
-                ("14+", "Work platforms<br />Zero regex setup"),
-                ("⌥⇧O", "On-demand dashboard<br />Keeps your New Tab"),
-            ],
-            "platforms": ["Google Docs", "Notion", "Figma", "GitHub", "Linear", "Feishu"],
+            "h1_line2": "100% local &amp; private.",
         },
         "promo": {
             "tagline": "One document. One tab.",
-            "tagline_size": "16.5px",
-            "sub": "Duplicate Blocker · Smart Groups · 100% Local",
+            "tagline_size": "17px",
         },
     },
     "zh": {
         "html_lang": "zh-CN",
         "s1": {
-            "h1_size": "50px",
-            "h1_line1": "同一篇文档，",
-            "h1_line2": "别再开五遍了。",
-            "sub": "从群聊重复点开飞书、Notion 或 Google 文档，自动关闭新页并瞬间切回原标签。",
-            "note": "需要双开对照？点右上角 <strong>「仍要双开」</strong> 随时保留两份",
-            "before_caption": "以前 · 同一个链接越点越长",
-            "before_tabs": [
-                ("飞书 · Q4方案", True),
-                ("Q4方案?from", True),
-                ("Figma", False),
-                ("Q4方案#top", True),
-                ("Q4方案 (2)", True),
-            ],
-            "bridge": "自动识别重复链接 · 4 个标签合为 1 个",
-            "after_tab_active": "飞书 · Q4 产品方案评审",
-            "after_tab_other": "Figma · 交互稿",
+            "h1_size": "56px",
+            "h1_line1": "同一篇文档",
+            "h1_line2": "只留一个标签页",
+            "tab_active": "飞书 · Q4 产品方案评审",
+            "tab_other": "Figma · 交互稿",
+            "url": "feishu.cn/docx/q4-product-roadmap",
             "toast_copy": "已为你切回已打开的文档",
             "toast_btn": "仍要双开",
-            "doc_path": "团队空间 / 产品设计 / Q4 产品方案评审",
-            "doc_heading": "Q4 产品增长与商业化方案评审",
+            "doc_crumb": "团队空间  /  产品设计  /  Q4 规划",
+            "doc_title": "Q4 产品增长与体验升级方案",
+            "doc_meta_author": "产品设计组",
+            "doc_meta_time": "2 分钟前更新 · 4 人正在查看",
+            "doc_sec1": "一、核心里程碑",
+            "doc_p1": "打通多端标签防重复切回与浏览器原生彩色分组同步，让高频文档协作始终保持清爽专注。",
+            "doc_check1": "内置飞书、Notion、Figma 等 14+ 平台智能去参",
+            "doc_check2": "自动切回原标签并保留当前阅读滚动位置",
+            "doc_note_title": "设计原则",
+            "doc_note_body": "不接管浏览器新标签页，所有链接识别与分组建议均在本地内存完成。",
         },
         "s2": {
-            "h1_size": "42px",
-            "h1_line1": "标签页开爆了？",
-            "h1_line2": "一键归入原生分组。",
-            "sub": "按 ⌥⇧O 唤出总览看板，支持自动智能分组与拖拽整理，与浏览器原生彩色分组实时同步。",
-            "lines": [
-                "自动智能分组 · 拖拽跨组与行内改名换色",
-                "跨窗口按标题与域名秒搜 · ⌘Z 一键撤销",
-            ],
-            "titlebar": "TabOnce · 标签页总览看板",
-            "replacements": [
-                ["Zawa 竞品数据分析", "竞品体验拆解文档"],
-                ["ZAWA UI Kit", "Design System UI Kit"],
-                ["Zawa", "产品评审"],
-                ["Ashwaka", "日常协同"],
-            ],
+            "h1_size": "54px",
+            "h1_line1": "杂乱标签页",
+            "h1_line2": "一键归入原生分组",
+            "suggest_title": "5 个标签可自动分组",
+            "suggest_desc": "2 组归入现有 · 1 组新建分组",
+            "suggest_cta": "一键分组",
+            "g1_name": "文档",
+            "g1_count": "2",
+            "g1_meta": "窗口 1",
+            "g1_r1_ic": "飞",
+            "g1_r1_t": "Q4 产品方案评审",
+            "g1_r1_s": "1 分钟前 · 15 次",
+            "g1_r2_ic": "N",
+            "g1_r2_t": "设计系统规范 2.0",
+            "g1_r2_s": "昨天 · 9 次",
+            "g1_r2_st": "主标签 ×2",
+            "g2_name": "产品评审",
+            "g2_count": "2",
+            "g2_meta": "窗口 1",
+            "g2_r1_ic": "F",
+            "g2_r1_t": "Design System UI Kit",
+            "g2_r1_s": "40 分钟前 · 9 次",
+            "g2_r2_ic": "L",
+            "g2_r2_t": "TabOnce 本地预览台",
+            "g2_r2_s": "15 分钟前 · 11 次",
+            "g2_r2_st": ":5173",
+            "g3_name": "日常协同",
+            "g3_count": "2",
+            "g3_meta": "窗口 2",
+            "g3_r1_ic": "M",
+            "g3_r1_t": "收件箱 - Gmail",
+            "g3_r1_s": "50 分钟前 · 6 次",
         },
         "s3": {
-            "h1_size": "46px",
-            "h1_line1": "开了几天舍不得关？",
-            "h1_line2": "只留真正有用的。",
-            "sub": "结合访问频次识别僵尸页，低频一键清理，长文收进稍后阅读，常用和固定标签自动保护。",
-            "foot": "支持 12h / 24h / 3 天 / 7 天 闲置阈值<br />清理后 60 秒内一键撤销，自动还原原分组",
-            "card_title": "闲置标签整理",
+            "h1_size": "54px",
+            "h1_line1": "闲置页轻松清理",
+            "h1_line2": "常用页自动保护",
+            "card_head": "闲置标签整理",
             "card_meta": "超过 24 小时未看",
-            "row1_name": "vercel/next.js · Issue #12345",
-            "row1_desc": "4 天未看 · 仅打开 1 次 · 建议清理",
+            "row1_ic": "V",
+            "row1_title": "vercel/next.js · Issue #12345",
+            "row1_sub": "4 天未看 · 仅访问 1 次",
             "row1_btn": "直接关闭",
-            "row2_name": "设计系统规范 2.0 · Notion",
-            "row2_desc": "29 小时未看 · 本周常看 9 次",
-            "row2_status": "✓ 高频常用 · 自动保护",
-            "row3_name": "Web Audio API · 深度参考指南",
-            "row3_desc": "现在没空看，但舍不得关",
-            "row3_btn": "存进稍后阅读",
-            "undo_text": "已清理 3 个低频闲置标签",
-            "undo_link": "撤销恢复 (60s)",
+            "row2_ic": "N",
+            "row2_title": "设计系统规范 2.0 · Notion",
+            "row2_sub": "29 小时未看 · 本周常看 9 次",
+            "row2_status": "自动保护",
+            "row3_ic": "M",
+            "row3_title": "Web Audio API · 深度参考指南",
+            "row3_sub": "现在没空看 · 暂存不丢失",
+            "row3_btn": "稍后阅读",
+            "undo_copy": "已清理 3 个低频闲置标签",
+            "undo_btn": "撤销恢复",
+            "undo_kbd": "⌘Z",
         },
         "s4": {
-            "h1_size": "48px",
-            "h1_line1": "不抢新标签页，",
-            "h1_line2": "数据绝不出浏览器。",
-            "sub": "飞书、Notion、Google Docs、Figma、GitHub 等 14+ 办公平台开箱即用，克制安静，需要时才出现。",
-            "trust": [
-                ("100%", "纯本地运行<br />绝不读取正文"),
-                ("14+", "主流协作平台<br />免配置开箱即用"),
-                ("⌥⇧O", "随时按键唤出<br />保留原新标签页"),
-            ],
-            "platforms": ["飞书", "Notion", "Google Docs", "Figma", "GitHub", "语雀"],
+            "h1_size": "54px",
+            "h1_line1": "不抢新标签页",
+            "h1_line2": "数据绝不出浏览器",
         },
         "promo": {
             "tagline": "同一篇文档，只留一个标签页",
-            "tagline_size": "16px",
-            "sub": "防重复标签 · 智能分组 · 纯本地",
+            "tagline_size": "16.5px",
         },
     },
 }
 
 
 def build_slide_01_html(lang: str = "en") -> str:
+    """Slide 1: Porcelain White Canvas · Editorial Real Document + Tab Bar + Pop-out Icon + Dark HUD Toast."""
     c = COPY[lang]
     s = c["s1"]
-    before_tabs_html = "\n            ".join(
-        f'<div class="dup-tab {"is-dup" if is_dup else "is-other"}">'
-        f'<span class="mini-dot{"" if is_dup else " purple"}"></span>{label}</div>'
-        for label, is_dup in s["before_tabs"]
-    )
     return f"""<!DOCTYPE html>
 <html lang="{c['html_lang']}">
 <head>
 <meta charset="UTF-8" />
 <style>
 {BASE_CSS}
-  .layout {{
+  .canvas {{
     position: relative;
-    z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 62px 0 62px 68px;
-    display: flex;
-    align-items: center;
-    gap: 54px;
-  }}
-
-  .editorial {{
-    width: 422px;
-    flex-shrink: 0;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(56, 152, 255, 0.09) 0%, transparent 56%),
+      linear-gradient(180deg, #fbfdff 0%, #eff3f9 100%);
+    color: #0e1320;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    align-items: center;
+    padding: 48px 72px 0;
   }}
-  .editorial .editorial-h1 {{
+
+  .header {{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    z-index: 2;
+  }}
+  .header .brand-lockup span {{ color: #0e1320; }}
+  .header .hero-h1 {{
     font-size: {s['h1_size']};
-  }}
-  .editorial-note {{
-    margin-top: 12px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    font-size: 14.5px;
-    font-weight: 500;
-    line-height: 1.5;
-    color: rgba(191, 219, 254, 0.85);
-  }}
-  .editorial-note strong {{
-    color: #ffffff;
-    font-weight: 600;
+    color: #0e1320;
   }}
 
-  .stage {{
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }}
-
-  .before-wrap {{
-    margin-right: 48px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    opacity: 0.92;
-  }}
-  .stage-caption {{
-    font-size: 12.5px;
-    font-weight: 600;
-    letter-spacing: 0.015em;
-    color: rgba(191, 219, 254, 0.72);
-    padding-left: 4px;
-  }}
-  .before-bar {{
-    height: 52px;
-    padding: 0 12px;
-    border-radius: 15px;
-    background: rgba(10, 22, 52, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.48);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow: hidden;
-  }}
-  .dup-tab {{
-    flex: 1;
-    min-width: 0;
-    height: 32px;
-    padding: 0 8px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }}
-  .dup-tab.is-dup {{
-    background: rgba(255, 95, 87, 0.14);
-    border: 1px solid rgba(255, 118, 112, 0.36);
-    color: rgba(255, 224, 222, 0.9);
-  }}
-  .dup-tab.is-other {{
-    flex: 0.62;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.52);
-  }}
-  .mini-dot {{
-    width: 7px;
-    height: 7px;
-    border-radius: 2px;
-    flex-shrink: 0;
-    background: #ff7b72;
-  }}
-  .mini-dot.purple {{ background: #a78bfa; }}
-
-  .merge-bridge {{
-    margin-right: 48px;
-    height: 54px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-  }}
-  .merge-pill {{
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(10, 132, 255, 0.24);
-    border: 1px solid rgba(96, 183, 255, 0.45);
-    box-shadow: 0 10px 26px -6px rgba(10, 132, 255, 0.55);
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #ffffff;
-  }}
-  .merge-arrow {{
-    width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    background: #389cff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    line-height: 1;
-  }}
-
-  .after-window {{
-    height: 458px;
-    border-radius: 20px 0 0 20px;
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    border-right: none;
+  .browser-stage {{
+    position: relative;
+    margin-top: auto;
+    width: 1048px;
+    height: 504px;
+    border-radius: 24px 24px 0 0;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    border-bottom: none;
     box-shadow:
-      0 40px 90px -20px rgba(2, 8, 24, 0.65),
-      0 10px 28px -8px rgba(2, 8, 24, 0.32),
-      inset 0 1px 0 rgba(255, 255, 255, 1);
+      0 -10px 48px -18px rgba(15, 23, 42, 0.12),
+      0 34px 80px -20px rgba(15, 23, 42, 0.22);
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
   }}
-  .mac-titlebar {{
-    height: 48px;
-    padding: 0 20px;
-    background: #f3f6fb;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.075);
+
+  /* Authentic Chrome-style tab strip + clean address row */
+  .chrome-tabs {{
+    height: 46px;
+    padding: 8px 24px 0 20px;
+    background: #eef2f7;
+    border-radius: 24px 24px 0 0;
     display: flex;
-    align-items: center;
-    gap: 16px;
+    align-items: flex-end;
+    gap: 10px;
     flex-shrink: 0;
   }}
   .traffic-lights {{
     display: flex;
     gap: 7.5px;
+    padding-bottom: 13px;
+    margin-right: 10px;
   }}
-  .clean-tabs {{
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }}
-  .clean-tab {{
-    height: 32px;
-    padding: 0 14px;
-    border-radius: 9px;
+  .b-tab {{
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 12px 12px 0 0;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     font-size: 13px;
+    font-weight: 550;
+    color: #64748b;
+  }}
+  .b-tab.is-active {{
+    background: #ffffff;
+    color: #111318;
+    font-weight: 650;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+  }}
+  .b-tab-dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    background: #0071e3;
+  }}
+  .b-tab-dot.is-muted {{ background: #94a3b8; }}
+
+  .chrome-omnibox {{
+    height: 42px;
+    padding: 0 24px 0 22px;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }}
+  .nav-arrows {{
+    display: flex;
+    gap: 10px;
+    color: #9aa3b4;
+    font-size: 14px;
+    font-weight: 600;
+  }}
+  .url-bar {{
+    flex: 1;
+    height: 28px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: #f4f6fa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
     font-weight: 500;
     color: #64748b;
-    background: rgba(15, 23, 42, 0.04);
   }}
-  .clean-tab.active {{
-    background: #ffffff;
-    color: #0f172a;
-    font-weight: 650;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(0, 113, 227, 0.14);
-  }}
-  .tab-dot-blue {{
-    width: 9px;
-    height: 9px;
-    border-radius: 3px;
-    background: linear-gradient(135deg, #5ab2ff, #0066e5);
-  }}
-  .tab-dot-purple {{
-    width: 9px;
-    height: 9px;
-    border-radius: 3px;
-    background: #8b5cf6;
+  .url-dot {{
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 999px;
+    background: #0071e3;
   }}
 
-  .doc-viewport {{
+  /* Sunlit Apple / Notion / Feishu Editorial Document Page */
+  .doc-stage {{
     position: relative;
     flex: 1;
-    padding: 36px 40px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }}
 
-  .hero-toast {{
+  /* Serene luminous abstract sapphire-pearl editorial cover banner */
+  .doc-cover {{
+    height: 112px;
+    background:
+      radial-gradient(ellipse at 18% 40%, rgba(125, 200, 255, 0.52) 0%, transparent 56%),
+      radial-gradient(ellipse at 74% 30%, rgba(0, 113, 227, 0.24) 0%, transparent 58%),
+      linear-gradient(125deg, #e7f1ff 0%, #f3f7fe 48%, #dcebff 100%);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+    position: relative;
+    flex-shrink: 0;
+  }}
+  .doc-cover-crumb {{
     position: absolute;
-    top: 26px;
-    right: 46px;
-    z-index: 3;
-    transform: scale(1.14);
-    transform-origin: top right;
+    left: 64px;
+    top: 22px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(15, 23, 42, 0.48);
+    letter-spacing: 0.01em;
+  }}
+
+  /* Real upgraded TabOnce Dark Frosted Liquid Glass HUD Toast (ultra crisp over bright doc!) */
+  .hud-toast {{
+    position: absolute;
+    top: 28px;
+    right: 36px;
+    z-index: 10;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px 11px 13px;
-    border-radius: 16px;
-    background: rgba(250, 251, 254, 0.92);
-    backdrop-filter: blur(28px) saturate(190%);
-    border: 0.5px solid rgba(15, 23, 42, 0.1);
+    gap: 14px;
+    padding: 13px 15px 15px 17px;
+    border-radius: 20px;
+    background: rgba(18, 22, 32, 0.9);
+    backdrop-filter: blur(36px) saturate(195%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
-      0 24px 52px -12px rgba(15, 23, 42, 0.24),
-      0 6px 16px -4px rgba(0, 102, 229, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      0 30px 64px -16px rgba(15, 23, 42, 0.42),
+      0 10px 24px -8px rgba(15, 23, 42, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
     overflow: hidden;
   }}
-  .toast-brand-icon {{
-    width: 22px;
-    height: 22px;
+  .hud-toast img {{
+    width: 28px;
+    height: 28px;
     display: block;
     flex-shrink: 0;
   }}
-  .toast-copy {{
-    font-size: 13.5px;
-    font-weight: 550;
-    color: #1d1d1f;
+  .hud-copy {{
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #f8fafc;
+    white-space: nowrap;
+  }}
+  .hud-divider {{
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.16);
+  }}
+  .hud-btn {{
+    padding: 8.5px 16px;
+    border-radius: 999px;
+    background: #0a84ff;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 650;
     letter-spacing: -0.01em;
     white-space: nowrap;
   }}
-  .toast-divider {{
-    width: 1px;
-    height: 14px;
-    background: rgba(15, 23, 42, 0.11);
-    flex-shrink: 0;
-  }}
-  .toast-btn {{
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(0, 113, 227, 0.1);
-    border: 0.5px solid rgba(0, 113, 227, 0.24);
-    color: #0066cc;
-    font-size: 12.5px;
-    font-weight: 600;
-    white-space: nowrap;
-  }}
-  .toast-progress {{
+  .hud-progress {{
     position: absolute;
     left: 0;
     bottom: 0;
-    height: 2.5px;
+    height: 3px;
     width: 68%;
-    background: linear-gradient(90deg, #389cff, #0071e3);
-    border-radius: 0 2px 2px 0;
+    background: linear-gradient(90deg, #60b7ff, #0a84ff);
   }}
 
-  .doc-body {{
-    max-width: 560px;
-    margin-top: 72px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  /* Editorial two-column document canvas */
+  .doc-sheet {{
+    flex: 1;
+    padding: 28px 64px 0;
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 44px;
+    align-items: start;
   }}
-  .doc-path {{
-    font-size: 13px;
-    font-weight: 500;
-    color: #94a3b8;
-  }}
-  .doc-heading {{
+  .doc-h1 {{
     margin: 0;
-    font-size: 27px;
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.18;
+    color: #111318;
+  }}
+  .doc-meta {{
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #64748b;
+  }}
+  .doc-avatar {{
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #e6f0ff;
+    color: #0071e3;
+    font-size: 11px;
     font-weight: 750;
-    letter-spacing: -0.02em;
-    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }}
-  .skel-line {{
-    height: 11px;
-    border-radius: 6px;
-    background: rgba(15, 23, 42, 0.065);
+  .doc-sec {{
+    margin-top: 22px;
+    font-size: 14px;
+    font-weight: 750;
+    color: #111318;
+    letter-spacing: -0.01em;
   }}
-  .skel-block {{
-    margin-top: 8px;
-    padding: 20px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.03);
-    border: 1px solid rgba(15, 23, 42, 0.045);
+  .doc-p {{
+    margin: 7px 0 0;
+    font-size: 14px;
+    line-height: 1.62;
+    color: #4b5563;
+  }}
+  .doc-checks {{
+    margin-top: 14px;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 8px;
+  }}
+  .doc-check-row {{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #1f2937;
+  }}
+  .check-box {{
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    background: #0071e3;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }}
+
+  /* Right editorial callout card (subtle Notion/Craft feel) */
+  .doc-callout {{
+    margin-top: 10px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: #f6f9fd;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+  }}
+  .doc-callout-title {{
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.03em;
+    color: #0071e3;
+    text-transform: uppercase;
+  }}
+  .doc-callout-body {{
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #475569;
   }}
 </style>
 </head>
 <body>
-  <div class="studio-dark">
-    <div class="layout">
-      <section class="editorial">
-        <div class="brand-lockup">
-          <img src="/assets/icon128.png" alt="TabOnce" />
-          <span>TabOnce</span>
+  <div class="canvas">
+    <header class="header">
+      <div class="brand-lockup">
+        <img src="/assets/icon128.png" alt="TabOnce" />
+        <span>TabOnce</span>
+      </div>
+      <h1 class="hero-h1">
+        {s['h1_line1']}<br />{s['h1_line2']}
+      </h1>
+    </header>
+
+    <section class="browser-stage">
+      <div class="chrome-tabs">
+        <div class="traffic-lights">
+          <span class="tl tl-r"></span>
+          <span class="tl tl-y"></span>
+          <span class="tl tl-g"></span>
+        </div>
+        <div class="b-tab is-active">
+          <span class="b-tab-dot"></span>
+          <span>{s['tab_active']}</span>
+        </div>
+        <div class="b-tab">
+          <span class="b-tab-dot is-muted"></span>
+          <span>{s['tab_other']}</span>
+        </div>
+      </div>
+
+      <div class="chrome-omnibox">
+        <div class="nav-arrows">
+          <span>←</span>
+          <span>→</span>
+          <span>↻</span>
+        </div>
+        <div class="url-bar">
+          <span class="url-dot"></span>
+          <span>{s['url']}</span>
+        </div>
+      </div>
+
+      <div class="doc-stage">
+        <div class="doc-cover">
+          <span class="doc-cover-crumb">{s['doc_crumb']}</span>
         </div>
 
-        <h1 class="editorial-h1">
-          {s['h1_line1']}<br />
-          <span class="accent">{s['h1_line2']}</span>
-        </h1>
-
-        <p class="editorial-sub">{s['sub']}</p>
-
-        <div class="editorial-note">{s['note']}</div>
-      </section>
-
-      <section class="stage">
-        <div class="before-wrap">
-          <div class="stage-caption">{s['before_caption']}</div>
-          <div class="before-bar">
-            {before_tabs_html}
-          </div>
+        <div class="hud-toast">
+          <img src="/assets/icon128.png" alt="" />
+          <span class="hud-copy">{s['toast_copy']}</span>
+          <span class="hud-divider"></span>
+          <span class="hud-btn">{s['toast_btn']}</span>
+          <span class="hud-progress"></span>
         </div>
 
-        <div class="merge-bridge">
-          <div class="merge-pill">
-            <span class="merge-arrow">↓</span>
-            <span>{s['bridge']}</span>
+        <div class="doc-sheet">
+          <div>
+            <h2 class="doc-h1">{s['doc_title']}</h2>
+            <div class="doc-meta">
+              <span class="doc-avatar">T</span>
+              <span><strong>{s['doc_meta_author']}</strong></span>
+              <span>·</span>
+              <span>{s['doc_meta_time']}</span>
+            </div>
+            <div class="doc-sec">{s['doc_sec1']}</div>
+            <p class="doc-p">{s['doc_p1']}</p>
+            <div class="doc-checks">
+              <div class="doc-check-row"><span class="check-box">✓</span><span>{s['doc_check1']}</span></div>
+              <div class="doc-check-row"><span class="check-box">✓</span><span>{s['doc_check2']}</span></div>
+            </div>
           </div>
+
+          <aside class="doc-callout">
+            <div class="doc-callout-title">{s['doc_note_title']}</div>
+            <div class="doc-callout-body">{s['doc_note_body']}</div>
+          </aside>
         </div>
-
-        <div class="after-window">
-          <div class="mac-titlebar">
-            <div class="traffic-lights">
-              <span class="tl tl-r"></span>
-              <span class="tl tl-y"></span>
-              <span class="tl tl-g"></span>
-            </div>
-            <div class="clean-tabs">
-              <div class="clean-tab active">
-                <span class="tab-dot-blue"></span>
-                {s['after_tab_active']}
-              </div>
-              <div class="clean-tab">
-                <span class="tab-dot-purple"></span>
-                {s['after_tab_other']}
-              </div>
-            </div>
-          </div>
-
-          <div class="doc-viewport">
-            <div class="hero-toast">
-              <img class="toast-brand-icon" src="/assets/icon128.png" alt="" />
-              <span class="toast-copy">{s['toast_copy']}</span>
-              <span class="toast-divider"></span>
-              <span class="toast-btn">{s['toast_btn']}</span>
-              <span class="toast-progress"></span>
-            </div>
-
-            <div class="doc-body">
-              <div class="doc-path">{s['doc_path']}</div>
-              <h2 class="doc-heading">{s['doc_heading']}</h2>
-              <div class="skel-line" style="width: 84%;"></div>
-              <div class="skel-line" style="width: 66%;"></div>
-              <div class="skel-block">
-                <div class="skel-line" style="width: 42%; background: rgba(0, 102, 229, 0.14);"></div>
-                <div class="skel-line" style="width: 92%;"></div>
-                <div class="skel-line" style="width: 74%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </div>
 </body>
 </html>"""
 
 
 def build_slide_02_html(lang: str = "en") -> str:
+    """Slide 2: Electric Blue Canvas · Top-bleeding Enlarged REAL TabOnce Dashboard UI + Bottom Headline."""
     c = COPY[lang]
     s = c["s2"]
-    lines_html = "\n          ".join(f"<div>{line}</div>" for line in s["lines"])
-    replacements_json = json.dumps(s["replacements"], ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="{c['html_lang']}">
 <head>
 <meta charset="UTF-8" />
 <style>
 {BASE_CSS}
-  .layout {{
+  .canvas {{
     position: relative;
-    z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 56px 0 0 58px;
-    display: flex;
-    align-items: stretch;
-    gap: 38px;
-  }}
-
-  .editorial {{
-    width: 392px;
-    flex-shrink: 0;
-    padding-top: 26px;
-    padding-bottom: 56px;
+    background:
+      radial-gradient(circle at 50% 6%, rgba(120, 200, 255, 0.36) 0%, transparent 56%),
+      linear-gradient(155deg, #1682ff 0%, #0060e5 52%, #0040b3 100%);
+    color: #ffffff;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 22px;
-  }}
-  .editorial .editorial-h1 {{
-    font-size: {s['h1_size']};
-  }}
-  .feature-lines {{
-    margin-top: 10px;
-    padding-left: 16px;
-    border-left: 3px solid #0066e5;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }}
-  .feature-lines div {{
-    font-size: 14.5px;
-    font-weight: 550;
-    color: #334155;
-    line-height: 1.45;
+    align-items: center;
+    padding: 0 72px 54px;
   }}
 
-  .stage {{
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }}
-
-  .browser-bleed {{
-    height: 736px;
-    border-radius: 20px 0 0 0;
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.1);
-    border-right: none;
-    border-bottom: none;
+  /* Top-bleeding enlarged real TabOnce Dashboard Glass Stage */
+  .dash-stage {{
+    width: 1020px;
+    background: linear-gradient(160deg, #f3f6fb 0%, #f7f9fc 100%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-top: none;
+    border-radius: 0 0 32px 32px;
     box-shadow:
-      0 34px 80px -20px rgba(15, 23, 42, 0.22),
-      0 8px 24px -8px rgba(15, 23, 42, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 1);
+      0 44px 96px -22px rgba(0, 22, 74, 0.5),
+      0 14px 32px -10px rgba(0, 22, 74, 0.22);
+    padding: 28px 32px 30px;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    gap: 16px;
+    color: #111318;
   }}
 
-  .mac-titlebar {{
-    height: 44px;
-    padding: 0 18px;
-    background: #f4f6fa;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.075);
+  /* Real TabOnce Insights Strip (exact 1:1 visual language) */
+  .suggest-bar {{
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(15, 23, 42, 0.068);
+    border-radius: 17px;
+    padding: 13px 16px;
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff;
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 16px;
+  }}
+  .suggest-left {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }}
+  .suggest-ic {{
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(0, 113, 227, 0.1);
+    color: #0071e3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }}
-  .traffic-lights {{
+  .suggest-copy {{
     display: flex;
-    gap: 7px;
+    align-items: baseline;
+    gap: 9px;
+    font-size: 16px;
+    white-space: nowrap;
   }}
-  .titlebar-text {{
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #64748b;
+  .suggest-copy strong {{ font-weight: 700; color: #111318; letter-spacing: -0.015em; }}
+  .suggest-copy span {{ font-size: 14.5px; color: #647084; font-weight: 500; }}
+  .cta-pill {{
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: #0071e3;
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }}
 
-  .frame-wrap {{
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    overflow: hidden;
-    background: #f5f5f7;
+  /* Real TabOnce Native Group Liquid Glass Cards (2-column masonry feel) */
+  .groups-row {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
   }}
-  .dash-iframe {{
-    width: 1040px;
-    height: 890px;
-    border: 0;
-    transform: scale(0.778);
-    transform-origin: top left;
+  .g-card {{
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(15, 23, 42, 0.068);
+    border-radius: 22px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }}
+  .g-head {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+  }}
+  .g-title-wrap {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }}
+  .cg-dot {{
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }}
+  .cg-yellow {{ background: #f29900; box-shadow: 0 0 0 4px rgba(242, 153, 0, 0.16); }}
+  .cg-purple {{ background: #9333ea; box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.16); }}
+  .g-name {{
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #111318;
+  }}
+  .g-count {{
+    font-size: 13.5px;
+    font-weight: 550;
+    color: #8a92a3;
+  }}
+  .g-meta {{
+    font-size: 12.5px;
+    color: #8a92a3;
+    font-weight: 500;
+  }}
+
+  .t-list {{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }}
+  .t-row {{
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 14px;
+  }}
+  .t-row.is-active {{
+    background: rgba(0, 113, 227, 0.085);
+  }}
+  .t-row.is-active::before {{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11px;
+    bottom: 11px;
+    width: 3px;
+    border-radius: 99px;
+    background: #0071e3;
+  }}
+  .t-fav {{
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.048);
+    border: 0.5px solid rgba(15, 23, 42, 0.07);
+    color: #5c6372;
+    font-size: 14px;
+    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }}
+  .t-info {{ flex: 1; min-width: 0; }}
+  .t-title {{
+    font-size: 15.5px;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    color: #111318;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }}
+  .t-sub {{
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: #8a92a3;
+  }}
+  .t-status {{
+    font-size: 13px;
+    font-weight: 650;
+    color: #0071e3;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }}
+
+  .bottom-headline {{
+    margin-top: auto;
+    padding-top: 24px;
+    text-align: center;
+  }}
+  .bottom-headline .hero-h1 {{
+    font-size: {s['h1_size']};
+    color: #ffffff;
+    text-shadow: 0 10px 28px rgba(0, 26, 86, 0.24);
   }}
 </style>
 </head>
 <body>
-  <div class="studio-light">
-    <div class="layout">
-      <section class="editorial">
-        <div class="brand-lockup">
-          <img src="/assets/icon128.png" alt="TabOnce" />
-          <span>TabOnce</span>
+  <div class="canvas">
+    <section class="dash-stage">
+      <!-- Real Smart Grouping Strip -->
+      <div class="suggest-bar">
+        <div class="suggest-left">
+          <span class="suggest-ic">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2.5" width="5" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.45" />
+              <rect x="9" y="2.5" width="5" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.45" />
+              <rect x="2" y="9" width="12" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.45" />
+            </svg>
+          </span>
+          <div class="suggest-copy">
+            <strong>{s['suggest_title']}</strong>
+            <span>· {s['suggest_desc']}</span>
+          </div>
         </div>
+        <span class="cta-pill">{s['suggest_cta']}</span>
+      </div>
 
-        <h1 class="editorial-h1">
-          {s['h1_line1']}<br />
-          <span class="accent">{s['h1_line2']}</span>
-        </h1>
-
-        <p class="editorial-sub">{s['sub']}</p>
-
-        <div class="feature-lines">
-          {lines_html}
-        </div>
-      </section>
-
-      <section class="stage">
-        <div class="browser-bleed">
-          <div class="mac-titlebar">
-            <div class="traffic-lights">
-              <span class="tl tl-r"></span>
-              <span class="tl tl-y"></span>
-              <span class="tl tl-g"></span>
+      <!-- Real Native Tab Group Cards -->
+      <div class="groups-row">
+        <div class="g-card">
+          <div class="g-head">
+            <div class="g-title-wrap">
+              <span class="cg-dot cg-yellow"></span>
+              <span class="g-name">{s['g1_name']}</span>
+              <span class="g-count">{s['g1_count']}</span>
             </div>
-            <span class="titlebar-text">{s['titlebar']}</span>
+            <span class="g-meta">{s['g1_meta']}</span>
           </div>
-          <div class="frame-wrap">
-            <iframe id="dashFrame" class="dash-iframe" src="/src/dashboard/dashboard.html?lang={lang}"></iframe>
+          <div class="t-list">
+            <div class="t-row is-active">
+              <span class="t-fav" style="color:#0071e3;background:rgba(0,113,227,0.1);border-color:rgba(0,113,227,0.16);">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <rect x="3" y="2.2" width="10" height="11.6" rx="2.2" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M5.5 5.8H10.5M5.5 8.4H10.5M5.5 11H8.4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="t-info">
+                <div class="t-title">{s['g1_r1_t']}</div>
+                <div class="t-sub">{s['g1_r1_s']}</div>
+              </div>
+            </div>
+            <div class="t-row">
+              <span class="t-fav">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 4.5C3 3.4 3.9 2.5 5 2.5H11C12.1 2.5 13 3.4 13 4.5V11.5C13 12.6 12.1 13.5 11 13.5H5C3.9 13.5 3 12.6 3 11.5V4.5Z" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M6 10.5V5.5L10 10.5V5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="t-info">
+                <div class="t-title">{s['g1_r2_t']}</div>
+                <div class="t-sub">{s['g1_r2_s']}</div>
+              </div>
+              <span class="t-status">{s['g1_r2_st']}</span>
+            </div>
           </div>
         </div>
-      </section>
+
+        <div class="g-card">
+          <div class="g-head">
+            <div class="g-title-wrap">
+              <span class="cg-dot cg-purple"></span>
+              <span class="g-name">{s['g2_name']}</span>
+              <span class="g-count">{s['g2_count']}</span>
+            </div>
+            <span class="g-meta">{s['g2_meta']}</span>
+          </div>
+          <div class="t-list">
+            <div class="t-row">
+              <span class="t-fav">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <rect x="2.5" y="2.5" width="4.8" height="4.8" rx="1.4" stroke="currentColor" stroke-width="1.35"/>
+                  <rect x="8.7" y="2.5" width="4.8" height="4.8" rx="2.4" stroke="currentColor" stroke-width="1.35"/>
+                  <rect x="2.5" y="8.7" width="4.8" height="4.8" rx="2.4" stroke="currentColor" stroke-width="1.35"/>
+                  <circle cx="11.1" cy="11.1" r="2.4" stroke="currentColor" stroke-width="1.35"/>
+                </svg>
+              </span>
+              <div class="t-info">
+                <div class="t-title">{s['g2_r1_t']}</div>
+                <div class="t-sub">{s['g2_r1_s']}</div>
+              </div>
+            </div>
+            <div class="t-row">
+              <span class="t-fav">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M5.6 5.2L2.8 8L5.6 10.8M10.4 5.2L13.2 8L10.4 10.8M8.8 3.6L7.2 12.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="t-info">
+                <div class="t-title">{s['g2_r2_t']}</div>
+                <div class="t-sub">{s['g2_r2_s']}</div>
+              </div>
+              <span class="t-status">{s['g2_r2_st']}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="bottom-headline">
+      <h1 class="hero-h1">{s['h1_line1']}<br />{s['h1_line2']}</h1>
     </div>
   </div>
-
-  <script>
-    (function () {{
-      const iframe = document.getElementById("dashFrame");
-      const replacements = {replacements_json};
-
-      function polishIframe() {{
-        let doc;
-        try {{
-          doc = iframe.contentDocument;
-        }} catch (e) {{
-          return;
-        }}
-        if (!doc || !doc.head || !doc.body) return;
-
-        if (!doc.getElementById("store-polish-style")) {{
-          const style = doc.createElement("style");
-          style.id = "store-polish-style";
-          style.textContent = `
-            #demoModeBadge,
-            #tabGroupsNoticeBanner,
-            #zombieBanner,
-            #duplicateBanner,
-            .topbar-controls {{
-              display: none !important;
-            }}
-            .app-shell {{
-              padding: 16px 20px 32px !important;
-              gap: 12px !important;
-            }}
-            .topbar {{
-              padding: 12px 16px !important;
-              flex-wrap: nowrap !important;
-            }}
-            .workspace-grid {{
-              grid-template-columns: minmax(0, 1fr) 268px !important;
-              gap: 14px !important;
-            }}
-            .groups-grid {{
-              grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-              gap: 12px !important;
-            }}
-          `;
-          doc.head.appendChild(style);
-        }}
-
-        const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-        let node;
-        while ((node = walker.nextNode())) {{
-          let val = node.nodeValue;
-          let changed = false;
-          for (const [from, to] of replacements) {{
-            if (val.includes(from)) {{
-              val = val.split(from).join(to);
-              changed = true;
-            }}
-          }}
-          if (changed) node.nodeValue = val;
-        }}
-      }}
-
-      function waitAndPolish() {{
-        let attempts = 0;
-        const timer = setInterval(() => {{
-          attempts += 1;
-          polishIframe();
-          try {{
-            const doc = iframe.contentDocument;
-            const ready =
-              doc &&
-              doc.querySelectorAll("#groupsGrid .group-card").length > 0;
-            if (ready || attempts >= 50) {{
-              clearInterval(timer);
-              polishIframe();
-              setTimeout(polishIframe, 250);
-            }}
-          }} catch (e) {{
-            if (attempts >= 50) clearInterval(timer);
-          }}
-        }}, 100);
-      }}
-
-      iframe.addEventListener("load", () => {{
-        polishIframe();
-        const obs = new MutationObserver(polishIframe);
-        if (iframe.contentDocument && iframe.contentDocument.body) {{
-          obs.observe(iframe.contentDocument.body, {{
-            childList: true,
-            subtree: true,
-            characterData: true
-          }});
-        }}
-        waitAndPolish();
-      }});
-      waitAndPolish();
-    }})();
-  </script>
 </body>
 </html>"""
 
 
 def build_slide_03_html(lang: str = "en") -> str:
+    """Slide 3: Airy Ice Mist Blue Canvas · Unified Single-Accent Liquid Glass Cleanup Card."""
     c = COPY[lang]
     s = c["s3"]
     return f"""<!DOCTYPE html>
@@ -968,477 +995,337 @@ def build_slide_03_html(lang: str = "en") -> str:
 <meta charset="UTF-8" />
 <style>
 {BASE_CSS}
-  .studio-light {{
-    background:
-      radial-gradient(circle at 28% 50%, rgba(217, 119, 6, 0.085) 0%, transparent 52%),
-      radial-gradient(circle at 78% 20%, rgba(0, 113, 227, 0.1) 0%, transparent 48%),
-      linear-gradient(145deg, #f8fafd 0%, #edf2fa 100%);
-  }}
-
-  .layout {{
+  .canvas {{
     position: relative;
-    z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 58px 66px;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(56, 152, 255, 0.2) 0%, transparent 52%),
+      linear-gradient(155deg, #eef5ff 0%, #dcebff 100%);
+    color: #0e1320;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 54px;
+    justify-content: space-between;
+    padding: 56px 72px 52px;
+  }}
+
+  .header .hero-h1 {{
+    font-size: {s['h1_size']};
+    color: #0c1424;
   }}
 
   .stage {{
-    width: 676px;
-    flex-shrink: 0;
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    align-items: center;
+    gap: 22px;
+    width: 100%;
   }}
 
-  .triage-card {{
-    border-radius: 24px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(26px);
-    border: 1px solid rgba(15, 23, 42, 0.085);
+  .cleanup-card {{
+    width: 820px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.96);
     box-shadow:
-      0 36px 80px -24px rgba(15, 23, 42, 0.18),
-      0 8px 20px -8px rgba(15, 23, 42, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 1);
-    padding: 26px 28px 28px;
+      0 38px 80px -24px rgba(15, 42, 92, 0.18),
+      0 10px 26px -8px rgba(15, 42, 92, 0.07),
+      inset 0 1px 0 #ffffff;
+    padding: 28px 32px 30px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }}
 
-  .triage-head {{
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: 0 4px 10px;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
-  }}
-  .triage-title {{
-    font-size: 19px;
-    font-weight: 750;
-    letter-spacing: -0.02em;
-    color: #0f172a;
-  }}
-  .triage-meta {{
-    font-size: 13.5px;
-    font-weight: 550;
-    color: #64748b;
-  }}
-
-  .triage-row {{
-    padding: 20px 20px 20px 22px;
-    border-radius: 17px;
-    background: #f8fafd;
-    border: 1px solid rgba(15, 23, 42, 0.06);
+  .card-head {{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.065);
   }}
-  .triage-row.is-stale {{
-    background: rgba(254, 243, 199, 0.34);
-    border-color: rgba(217, 119, 6, 0.22);
-    border-left: 4px solid #d97706;
+  .card-head-title {{
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    color: #111318;
   }}
-  .triage-row.is-protected {{
-    background: rgba(240, 253, 244, 0.56);
-    border-color: rgba(22, 163, 74, 0.18);
-  }}
-  .triage-row.is-later {{
-    background: rgba(239, 246, 255, 0.65);
-    border-color: rgba(0, 113, 227, 0.16);
+  .card-head-meta {{
+    font-size: 14px;
+    font-weight: 550;
+    color: #8a92a3;
   }}
 
-  .row-info {{
-    min-width: 0;
+  .item-row {{
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    gap: 16px;
+    padding: 15px 18px;
+    border-radius: 18px;
+    background: rgba(244, 247, 252, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.045);
   }}
-  .row-name {{
-    font-size: 16.5px;
+  .item-row.is-protected {{
+    background: rgba(0, 113, 227, 0.06);
+    border-color: rgba(0, 113, 227, 0.14);
+  }}
+  .item-ic {{
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.14);
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }}
+  .item-ic.is-blue {{
+    background: rgba(0, 113, 227, 0.1);
+    border-color: rgba(0, 113, 227, 0.18);
+    color: #0071e3;
+    box-shadow: none;
+  }}
+  .item-info {{
+    flex: 1;
+    min-width: 0;
+  }}
+  .item-title {{
+    font-size: 18.5px;
     font-weight: 700;
-    color: #0f172a;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    color: #111318;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }}
-  .row-desc {{
-    font-size: 13.5px;
+  .item-sub {{
+    margin-top: 3px;
+    font-size: 13.8px;
     font-weight: 500;
-    color: #526074;
+    color: #717b8e;
   }}
 
-  .action-btn {{
-    padding: 10px 18px;
-    border-radius: 12px;
-    font-size: 13.5px;
+  .pill-neutral {{
+    padding: 9.5px 19px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: #111318;
+    font-size: 14px;
     font-weight: 650;
     white-space: nowrap;
-    flex-shrink: 0;
   }}
-  .btn-amber {{
-    background: rgba(217, 119, 6, 0.14);
-    border: 1px solid rgba(217, 119, 6, 0.34);
-    color: #b45309;
-  }}
-  .btn-blue {{
-    background: #0066e5;
-    border: 1px solid #0058c7;
+  .pill-blue {{
+    padding: 9.5px 19px;
+    border-radius: 999px;
+    background: #0071e3;
     color: #ffffff;
-    box-shadow: 0 8px 18px -6px rgba(0, 102, 229, 0.45);
-  }}
-  .status-safe {{
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 650;
-    color: #15803d;
     white-space: nowrap;
-    flex-shrink: 0;
+  }}
+  .status-protected {{
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0071e3;
+    white-space: nowrap;
+    padding-right: 6px;
   }}
 
-  .undo-float {{
-    align-self: center;
+  .undo-pill {{
     display: inline-flex;
     align-items: center;
-    gap: 16px;
-    padding: 11px 18px 11px 20px;
+    gap: 14px;
+    padding: 12px 16px 12px 22px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(17, 20, 28, 0.9);
+    backdrop-filter: blur(24px);
     color: #ffffff;
-    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.35);
-    font-size: 13.5px;
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 550;
+    box-shadow: 0 22px 44px -12px rgba(15, 23, 42, 0.34);
   }}
-  .undo-float .dot {{
+  .undo-dot {{
     width: 8px;
     height: 8px;
     border-radius: 999px;
-    background: #389cff;
+    background: #60b7ff;
   }}
-  .undo-float .undo-link {{
-    color: #60b7ff;
+  .undo-action {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 13.5px;
     font-weight: 700;
   }}
-
-  .editorial {{
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }}
-  .editorial .editorial-h1 {{
-    font-size: {s['h1_size']};
-  }}
-  .editorial-foot {{
-    margin-top: 8px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(15, 23, 42, 0.1);
-    font-size: 14px;
-    font-weight: 550;
-    color: #475569;
-    line-height: 1.55;
+  .undo-kbd {{
+    font-size: 12px;
+    opacity: 0.78;
   }}
 </style>
 </head>
 <body>
-  <div class="studio-light">
-    <div class="layout">
-      <section class="stage">
-        <div class="triage-card">
-          <div class="triage-head">
-            <span class="triage-title">{s['card_title']}</span>
-            <span class="triage-meta">{s['card_meta']}</span>
-          </div>
+  <div class="canvas">
+    <header class="header">
+      <h1 class="hero-h1">{s['h1_line1']}<br />{s['h1_line2']}</h1>
+    </header>
 
-          <div class="triage-row is-stale">
-            <div class="row-info">
-              <div class="row-name">{s['row1_name']}</div>
-              <div class="row-desc">{s['row1_desc']}</div>
-            </div>
-            <div class="action-btn btn-amber">{s['row1_btn']}</div>
-          </div>
-
-          <div class="triage-row is-protected">
-            <div class="row-info">
-              <div class="row-name">{s['row2_name']}</div>
-              <div class="row-desc">{s['row2_desc']}</div>
-            </div>
-            <div class="status-safe">{s['row2_status']}</div>
-          </div>
-
-          <div class="triage-row is-later">
-            <div class="row-info">
-              <div class="row-name">{s['row3_name']}</div>
-              <div class="row-desc">{s['row3_desc']}</div>
-            </div>
-            <div class="action-btn btn-blue">{s['row3_btn']}</div>
-          </div>
+    <section class="stage">
+      <div class="cleanup-card">
+        <div class="card-head">
+          <span class="card-head-title">{s['card_head']}</span>
+          <span class="card-head-meta">{s['card_meta']}</span>
         </div>
 
-        <div class="undo-float">
-          <span class="dot"></span>
-          <span>{s['undo_text']}</span>
-          <span class="undo-link">{s['undo_link']}</span>
+        <div class="item-row">
+          <span class="item-ic">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.75"/>
+              <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+              <path d="M12 6.5V8.2M12 15.8V17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="item-info">
+            <div class="item-title">{s['row1_title']}</div>
+            <div class="item-sub">{s['row1_sub']}</div>
+          </div>
+          <span class="pill-neutral">{s['row1_btn']}</span>
         </div>
-      </section>
 
-      <section class="editorial">
-        <div class="brand-lockup">
-          <img src="/assets/icon128.png" alt="TabOnce" />
-          <span>TabOnce</span>
+        <div class="item-row is-protected">
+          <span class="item-ic is-blue">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3.2L19 6.2V11.6C19 16.1 16 19.6 12 20.8C8 19.6 5 16.1 5 11.6V6.2L12 3.2Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+              <path d="M9 12.1L11.1 14.2L15.3 9.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div class="item-info">
+            <div class="item-title">{s['row2_title']}</div>
+            <div class="item-sub">{s['row2_sub']}</div>
+          </div>
+          <span class="status-protected">✓ {s['row2_status']}</span>
         </div>
 
-        <h1 class="editorial-h1">
-          {s['h1_line1']}<br />
-          <span class="accent">{s['h1_line2']}</span>
-        </h1>
+        <div class="item-row">
+          <span class="item-ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M6.5 4.2C6.5 3.54 7.04 3 7.7 3H16.3C16.96 3 17.5 3.54 17.5 4.2V20.5L12 16.8L6.5 20.5V4.2Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div class="item-info">
+            <div class="item-title">{s['row3_title']}</div>
+            <div class="item-sub">{s['row3_sub']}</div>
+          </div>
+          <span class="pill-blue">{s['row3_btn']}</span>
+        </div>
+      </div>
 
-        <p class="editorial-sub">{s['sub']}</p>
-
-        <div class="editorial-foot">{s['foot']}</div>
-      </section>
-    </div>
+      <div class="undo-pill">
+        <span class="undo-dot"></span>
+        <span>{s['undo_copy']}</span>
+        <span class="undo-action">{s['undo_btn']} <span class="undo-kbd">{s['undo_kbd']}</span></span>
+      </div>
+    </section>
   </div>
 </body>
 </html>"""
 
 
 def build_slide_04_html(lang: str = "en") -> str:
+    """Slide 4: Midnight Obsidian Canvas · Real Live Upgraded Popup Rising From Bottom."""
     c = COPY[lang]
     s = c["s4"]
-    trust_html = "\n          ".join(
-        f"""<div class="trust-item">
-            <div class="trust-num">{num}</div>
-            <div class="trust-label">{label}</div>
-          </div>"""
-        for num, label in s["trust"]
-    )
-    platforms_html = '<span class="sep">·</span>\n          '.join(
-        f"<span>{p}</span>" for p in s["platforms"]
-    )
     return f"""<!DOCTYPE html>
 <html lang="{c['html_lang']}">
 <head>
 <meta charset="UTF-8" />
 <style>
 {BASE_CSS}
-  .layout {{
+  .canvas {{
     position: relative;
-    z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 64px 68px;
-    display: flex;
-    align-items: center;
-    gap: 56px;
-  }}
-
-  .editorial {{
-    width: 576px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }}
-  .editorial .editorial-h1 {{
-    font-size: {s['h1_size']};
-  }}
-
-  .trust-grid {{
-    margin-top: 20px;
-    padding-top: 28px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }}
-  .trust-item {{
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }}
-  .trust-item + .trust-item {{
-    padding-left: 18px;
-    border-left: 1px solid rgba(255, 255, 255, 0.13);
-  }}
-  .trust-num {{
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    background:
+      radial-gradient(circle at 50% 62%, rgba(45, 136, 255, 0.34) 0%, rgba(12, 54, 140, 0.16) 42%, transparent 70%),
+      linear-gradient(160deg, #070b14 0%, #0d1527 55%, #091120 100%);
     color: #ffffff;
-    line-height: 1.1;
-  }}
-  .trust-label {{
-    font-size: 13.5px;
-    font-weight: 500;
-    line-height: 1.45;
-    color: rgba(191, 219, 254, 0.78);
-  }}
-
-  .stage {{
-    flex: 1;
-    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 28px;
+    padding: 58px 72px 0;
   }}
 
-  .popup-glow-wrap {{
+  .header {{
+    text-align: center;
+    z-index: 2;
+  }}
+  .header .hero-h1 {{
+    font-size: {s['h1_size']};
+    color: #ffffff;
+  }}
+
+  .popup-stage {{
+    margin-top: auto;
     position: relative;
+    z-index: 2;
+    padding-bottom: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
   }}
-  .popup-glow-wrap::before {{
-    content: "";
-    position: absolute;
-    width: 340px;
-    height: 340px;
-    border-radius: 999px;
-    background: radial-gradient(circle, rgba(90, 178, 255, 0.38) 0%, transparent 70%);
-    filter: blur(24px);
-    z-index: 0;
-    pointer-events: none;
-  }}
 
-  .popup-shell-outer {{
-    position: relative;
-    z-index: 1;
-    width: 368px;
+  .popup-frame {{
+    width: 426px;
     height: 468px;
-    border-radius: 18px;
+    border-radius: 28px;
     overflow: hidden;
-    background: rgba(248, 249, 252, 0.98);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: #f5f7fb;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
     box-shadow:
-      0 38px 88px -18px rgba(2, 8, 24, 0.68),
-      0 12px 28px -8px rgba(2, 8, 24, 0.35);
-  }}
-  .popup-iframe {{
-    width: 320px;
-    height: 407px;
-    border: 0;
-    display: block;
-    transform: scale(1.15);
-    transform-origin: top left;
+      0 48px 110px -18px rgba(0, 0, 0, 0.78),
+      0 0 0 10px rgba(255, 255, 255, 0.06),
+      0 12px 44px -10px rgba(56, 152, 255, 0.42);
+    position: relative;
   }}
 
-  .platform-strip {{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 550;
-    color: rgba(226, 238, 255, 0.76);
-    white-space: nowrap;
-  }}
-  .platform-strip .sep {{
-    color: rgba(96, 183, 255, 0.55);
+  .popup-frame iframe {{
+    width: 296px;
+    height: 326px;
+    border: none;
+    transform: scale(1.44);
+    transform-origin: top left;
+    display: block;
+    pointer-events: none;
   }}
 </style>
 </head>
 <body>
-  <div class="studio-dark">
-    <div class="layout">
-      <section class="editorial">
-        <div class="brand-lockup">
-          <img src="/assets/icon128.png" alt="TabOnce" />
-          <span>TabOnce</span>
-        </div>
+  <div class="canvas">
+    <header class="header">
+      <h1 class="hero-h1">{s['h1_line1']}<br />{s['h1_line2']}</h1>
+    </header>
 
-        <h1 class="editorial-h1">
-          {s['h1_line1']}<br />
-          <span class="accent">{s['h1_line2']}</span>
-        </h1>
-
-        <p class="editorial-sub">{s['sub']}</p>
-
-        <div class="trust-grid">
-          {trust_html}
-        </div>
-      </section>
-
-      <section class="stage">
-        <div class="popup-glow-wrap">
-          <div class="popup-shell-outer" id="popupOuter">
-            <iframe id="popupFrame" class="popup-iframe" src="/src/popup/popup.html?lang={lang}"></iframe>
-          </div>
-        </div>
-
-        <div class="platform-strip">
-          {platforms_html}
-        </div>
-      </section>
-    </div>
+    <section class="popup-stage">
+      <div class="popup-frame">
+        <iframe id="popFrame" src="/src/popup/popup.html?lang={lang}" title="TabOnce Popup"></iframe>
+      </div>
+    </section>
   </div>
-
-  <script>
-    (function () {{
-      const iframe = document.getElementById("popupFrame");
-      const outer = document.getElementById("popupOuter");
-      const SCALE = 1.15;
-
-      function syncHeight() {{
-        try {{
-          const doc = iframe.contentDocument;
-          if (!doc || !doc.body) return;
-          const shell = doc.getElementById("popupShell");
-          const h = shell ? shell.scrollHeight : doc.body.scrollHeight;
-          if (h > 300) {{
-            iframe.style.height = h + "px";
-            outer.style.height = Math.ceil(h * SCALE) + "px";
-          }}
-        }} catch (e) {{}}
-      }}
-
-      function waitAndSync() {{
-        let attempts = 0;
-        const timer = setInterval(() => {{
-          attempts += 1;
-          syncHeight();
-          try {{
-            const doc = iframe.contentDocument;
-            const subText = doc?.getElementById("overviewSub")?.textContent || "";
-            if (subText.includes("14") || attempts >= 50) {{
-              clearInterval(timer);
-              syncHeight();
-              setTimeout(syncHeight, 250);
-            }}
-          }} catch (e) {{
-            if (attempts >= 50) clearInterval(timer);
-          }}
-        }}, 100);
-      }}
-
-      iframe.addEventListener("load", () => {{
-        syncHeight();
-        if (iframe.contentDocument && iframe.contentDocument.body) {{
-          const obs = new MutationObserver(syncHeight);
-          obs.observe(iframe.contentDocument.body, {{
-            childList: true,
-            subtree: true,
-            characterData: true
-          }});
-        }}
-        waitAndSync();
-      }});
-      waitAndSync();
-    }})();
-  </script>
 </body>
 </html>"""
 
 
 def build_promo_small_html(lang: str = "en") -> str:
+    """440x280 Chrome Web Store Small Promo Tile — Apple Editorial Cool-Tech Purity."""
     c = COPY[lang]
     p = c["promo"]
     return f"""<!DOCTYPE html>
@@ -1446,111 +1333,67 @@ def build_promo_small_html(lang: str = "en") -> str:
 <head>
 <meta charset="UTF-8" />
 <style>
-  * {{ box-sizing: border-box; }}
-  html, body {{
-    margin: 0;
-    padding: 0;
-    width: 440px;
-    height: 280px;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-      "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }}
+{BASE_CSS}
   .tile {{
     position: relative;
     width: 440px;
     height: 280px;
-    padding: 30px 32px;
+    padding: 34px 32px;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(56, 152, 255, 0.2) 0%, transparent 62%),
+      linear-gradient(155deg, #fbfdff 0%, #eaf2fe 100%);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    color: #0f172a;
-    background:
-      radial-gradient(circle at 86% 22%, rgba(56, 156, 255, 0.22) 0%, rgba(10, 132, 255, 0.07) 42%, transparent 66%),
-      radial-gradient(circle at 12% 88%, rgba(90, 178, 255, 0.16) 0%, transparent 50%),
-      linear-gradient(145deg, #f8fbff 0%, #edf4fe 56%, #e2eeff 100%);
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    overflow: hidden;
+    text-align: center;
   }}
-
-  .watermark {{
-    position: absolute;
-    right: -12px;
-    top: 24px;
-    width: 176px;
-    height: 176px;
-    pointer-events: none;
+  .icon-card {{
+    width: 82px;
+    height: 82px;
+    border-radius: 23px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    box-shadow:
+      0 20px 40px -12px rgba(0, 102, 229, 0.3),
+      0 6px 16px -6px rgba(15, 23, 42, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }}
-  .wm-back {{
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 104px;
-    height: 104px;
-    border-radius: 26px;
-    background: rgba(255, 255, 255, 0.52);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  }}
-  .wm-front {{
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 104px;
-    height: 104px;
-    border-radius: 26px;
-    background: linear-gradient(145deg, rgba(90, 178, 255, 0.28), rgba(10, 132, 255, 0.18));
-    border: 1px solid rgba(255, 255, 255, 0.82);
-    box-shadow: 0 14px 32px rgba(10, 132, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  }}
-
-  .icon {{
-    position: relative;
-    z-index: 1;
-    width: 56px;
-    height: 56px;
+  .icon-card img {{
+    width: 58px;
+    height: 58px;
     display: block;
-    filter: drop-shadow(0 10px 20px rgba(10, 132, 255, 0.28));
-  }}
-
-  .titles {{
-    position: relative;
-    z-index: 1;
+    filter: drop-shadow(0 6px 12px rgba(0, 102, 229, 0.24));
   }}
   .titles h1 {{
     margin: 0;
-    font-size: 36px;
+    font-size: 38px;
     font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
-    color: #0f172a;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    color: #0e1320;
   }}
-  .titles .tagline {{
-    margin: 7px 0 4px;
+  .titles p {{
+    margin: 9px 0 0;
     font-size: {p['tagline_size']};
     font-weight: 650;
+    letter-spacing: -0.015em;
     color: #0066e5;
-  }}
-  .titles .sub {{
-    margin: 0;
-    font-size: 12px;
-    font-weight: 500;
-    color: #526074;
   }}
 </style>
 </head>
 <body>
   <div class="tile">
-    <div class="watermark" aria-hidden="true">
-      <div class="wm-back"></div>
-      <div class="wm-front"></div>
+    <div class="icon-card">
+      <img src="/assets/icon128.png" alt="TabOnce" />
     </div>
-
-    <img class="icon" src="/assets/icon128.png" alt="TabOnce" />
-
     <div class="titles">
       <h1>TabOnce</h1>
-      <p class="tagline">{p['tagline']}</p>
-      <p class="sub">{p['sub']}</p>
+      <p>{p['tagline']}</p>
     </div>
   </div>
 </body>
@@ -1656,7 +1499,7 @@ def main():
             for lang, out_dir in locales:
                 pages = [
                     ("01-dedup-toast-1280x800.png", build_slide_01_html(lang), 1280, 800, None),
-                    ("02-dashboard-overview-1280x800.png", build_slide_02_html(lang), 1280, 800, "/src/shared/rules.js"),
+                    ("02-dashboard-overview-1280x800.png", build_slide_02_html(lang), 1280, 800, None),
                     ("03-smart-insights-1280x800.png", build_slide_03_html(lang), 1280, 800, None),
                     ("04-popup-privacy-1280x800.png", build_slide_04_html(lang), 1280, 800, "/src/shared/rules.js"),
                     ("promo-small-440x280.png", build_promo_small_html(lang), 440, 280, None),
@@ -1678,6 +1521,11 @@ def main():
                     )
         finally:
             server.shutdown()
+
+    if (ROOT / "docs/assets/en").exists():
+        shutil.copy2(STORE_DIR / "promo-small-440x280.png", ROOT / "docs/assets/en/promo-small-440x280.png")
+    if (ROOT / "docs/assets/zh").exists():
+        shutil.copy2(ZH_STORE_DIR / "promo-small-440x280.png", ROOT / "docs/assets/zh/promo-small-440x280.png")
 
 
 if __name__ == "__main__":

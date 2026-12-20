@@ -46,33 +46,33 @@
     const leaveY = placement.isBottom ? "6px" : "-6px";
 
     const darkVars = `
-      --to-surface: rgba(24, 26, 32, 0.84);
+      --to-surface: rgba(18, 20, 27, 0.86);
       --to-border: rgba(255, 255, 255, 0.14);
-      --to-specular: rgba(255, 255, 255, 0.24);
-      --to-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
-      --to-text: #F5F5F7;
-      --to-subtext: #A1A1A6;
-      --to-divider: rgba(255, 255, 255, 0.14);
-      --to-btn-bg: rgba(10, 132, 255, 0.20);
-      --to-btn-bg-hover: rgba(10, 132, 255, 0.30);
-      --to-btn-border: rgba(10, 132, 255, 0.36);
-      --to-btn-text: #64B5FF;
-      --to-progress: rgba(10, 132, 255, 0.88);
+      --to-specular: rgba(255, 255, 255, 0.22);
+      --to-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.54), 0 6px 16px rgba(0, 0, 0, 0.26);
+      --to-text: #F5F7FA;
+      --to-subtext: #A1A7B5;
+      --to-divider: rgba(255, 255, 255, 0.13);
+      --to-btn-bg: #0A84FF;
+      --to-btn-bg-hover: #2997FF;
+      --to-btn-border: transparent;
+      --to-btn-text: #FFFFFF;
+      --to-progress: linear-gradient(90deg, #5AB2FF, #0A84FF);
     `;
 
     const lightVars = `
-      --to-surface: rgba(250, 251, 254, 0.86);
-      --to-border: rgba(15, 23, 42, 0.09);
-      --to-specular: rgba(255, 255, 255, 0.94);
-      --to-shadow: 0 16px 38px -10px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
-      --to-text: #1D1D1F;
-      --to-subtext: #6E6E73;
-      --to-divider: rgba(15, 23, 42, 0.09);
-      --to-btn-bg: rgba(0, 113, 227, 0.10);
-      --to-btn-bg-hover: rgba(0, 113, 227, 0.16);
-      --to-btn-border: rgba(0, 113, 227, 0.22);
-      --to-btn-text: #0066CC;
-      --to-progress: rgba(0, 113, 227, 0.82);
+      --to-surface: rgba(252, 253, 255, 0.88);
+      --to-border: rgba(15, 23, 42, 0.095);
+      --to-specular: rgba(255, 255, 255, 0.98);
+      --to-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 6px 16px rgba(15, 23, 42, 0.06);
+      --to-text: #111318;
+      --to-subtext: #5C6372;
+      --to-divider: rgba(15, 23, 42, 0.085);
+      --to-btn-bg: #0071E3;
+      --to-btn-bg-hover: #0062C8;
+      --to-btn-border: transparent;
+      --to-btn-text: #FFFFFF;
+      --to-progress: linear-gradient(90deg, #389CFF, #0071E3);
     `;
 
     const autoDarkBlock =
@@ -98,12 +98,12 @@
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        padding: 9px 11px 10px 12px;
-        border-radius: 16px;
+        gap: 11px;
+        padding: 9.5px 11px 10.5px 13px;
+        border-radius: 17px;
         background: var(--to-surface);
-        backdrop-filter: blur(30px) saturate(190%);
-        -webkit-backdrop-filter: blur(30px) saturate(190%);
+        backdrop-filter: blur(32px) saturate(195%);
+        -webkit-backdrop-filter: blur(32px) saturate(195%);
         border: 0.5px solid var(--to-border);
         box-shadow: var(--to-shadow), inset 0 1px 0 var(--to-specular);
         color: var(--to-text);
@@ -162,9 +162,10 @@
         color: var(--to-btn-text);
         font-family: inherit;
         font-size: 12px;
-        font-weight: 600;
+        font-weight: 650;
+        letter-spacing: -0.01em;
         line-height: 1;
-        padding: 6px 10px;
+        padding: 7px 11.5px;
         border-radius: 999px;
         cursor: pointer;
         white-space: nowrap;
@@ -213,23 +214,20 @@
 
   function createSquircleSvg() {
     return `
-      <svg class="to-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg class="to-icon" viewBox="0 0 128 128" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="toBack" x1="8.7" y1="1.5" x2="8.7" y2="15.9" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#5AB2FF"/>
-            <stop offset="100%" stop-color="#3A95FF"/>
+          <linearGradient id="toBg" x1="20" y1="6" x2="108" y2="122" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#339BFF"/>
+            <stop offset="52%" stop-color="#0A7BFF"/>
+            <stop offset="100%" stop-color="#0052D4"/>
           </linearGradient>
-          <linearGradient id="toFront" x1="15.3" y1="8.1" x2="15.3" y2="22.5" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#0A84FF"/>
-            <stop offset="100%" stop-color="#0052CC"/>
-          </linearGradient>
-          <mask id="toCutoutGap">
-            <rect width="24" height="24" fill="#FFFFFF"/>
-            <rect x="6.6" y="6.6" width="17.4" height="17.4" rx="5" fill="#000000"/>
-          </mask>
         </defs>
-        <rect x="1.5" y="1.5" width="14.4" height="14.4" rx="3.7" fill="url(#toBack)" mask="url(#toCutoutGap)"/>
-        <rect x="8.1" y="8.1" width="14.4" height="14.4" rx="3.7" fill="url(#toFront)"/>
+        <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#toBg)"/>
+        <rect x="33" y="27" width="62" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.34"/>
+        <rect x="27" y="38" width="74" height="24" rx="11" fill="#FFFFFF" fill-opacity="0.56"/>
+        <rect x="22" y="49" width="84" height="54" rx="15" fill="#FFFFFF"/>
+        <rect x="36" y="64" width="24" height="7" rx="3.5" fill="#0071E3" fill-opacity="0.9"/>
+        <rect x="36" y="77" width="44" height="5.5" rx="2.75" fill="#0071E3" fill-opacity="0.24"/>
       </svg>
     `;
   }

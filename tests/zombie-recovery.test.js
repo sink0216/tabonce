@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   POPUP_ZOMBIE_UNDO_WINDOW_MS,
   ZOMBIE_RECOVERY_RETENTION_MS,
+  buildFaviconCandidates,
   buildTabRestoreSnapshot,
   getRecentCleanedBatch,
   groupCleanedZombieBatches,
@@ -312,4 +313,64 @@ test("suggestNewGroupMeta picks unused window colors and smart default titles", 
     { windowId: 1, locale: "en" }
   );
   assert.equal(domainMeta.title, "stripe.com");
+
+  // Multi-tab drag extracts shared readable site name from titles
+  const consensusMeta = suggestNewGroupMeta(
+    [
+      {
+        windowId: 1,
+        displayHost: "beidou.meitu-int.com",
+        rawTitle: "核心看板 - 北斗数据",
+        groupLabel: "beidou.meitu-int.com",
+      },
+      {
+        windowId: 1,
+        displayHost: "beidou.meitu-int.com",
+        rawTitle: "留存分析 - 北斗数据",
+        groupLabel: "beidou.meitu-int.com",
+      },
+    ],
+    existingGroups,
+    { windowId: 1, locale: "zh" }
+  );
+  assert.equal(consensusMeta.title, "北斗数据");
+});
+
+test("buildFaviconCandidates resolves multi-tier local-first favicon cascade safely", () => {
+  const getUrl = (p) => `chrome-extension://abcdef${p}`;
+
+  // 1. Live tab with favIconUrl + Chromium local /_favicon/ + sibling + /favicon.ico
+  const full = buildFaviconCandidates({
+    favIconUrl: "https://cdn.zawa.com/icon.png",
+    pageUrl: "https://beta.zawa.com/workspace?tab=1",
+    originFaviconUrl: "https://beta.zawa.com/assets/fav.png",
+    runtimeGetUrl: getUrl,
+    size: 32,
+  });
+  assert.deepEqual(full, [
+    "https://cdn.zawa.com/icon.png",
+    "chrome-extension://abcdef/_favicon/?pageUrl=https%3A%2F%2Fbeta.zawa.com%2Fworkspace%3Ftab%3D1&size=32",
+    "https://beta.zawa.com/assets/fav.png",
+    "https://beta.zawa.com/favicon.ico",
+  ]);
+
+  // 2. Discarded/sleeping tab with empty favIconUrl falls back immediately to local /_favicon/ cache
+  const sleeping = buildFaviconCandidates({
+    favIconUrl: "",
+    pageUrl: "https://admin.zawa.com/dashboard",
+    originFaviconUrl: "",
+    runtimeGetUrl: getUrl,
+  });
+  assert.deepEqual(sleeping, [
+    "chrome-extension://abcdef/_favicon/?pageUrl=https%3A%2F%2Fadmin.zawa.com%2Fdashboard&size=32",
+    "https://admin.zawa.com/favicon.ico",
+  ]);
+
+  // 3. Rejects javascript: favicons and skips remote fallback for file:// URLs
+  const unsafeAndLocal = buildFaviconCandidates({
+    favIconUrl: "javascript:alert(1)",
+    pageUrl: "file:///Users/demo/report.html",
+    runtimeGetUrl: getUrl,
+  });
+  assert.deepEqual(unsafeAndLocal, []);
 });
